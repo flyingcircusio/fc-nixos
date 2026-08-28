@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "flyingcircus-docs"
+version = "0.1.0"
+description = "Flying Circus platform documentation (Zensical build)"
+requires-python = ">=3.11"
+
+dependencies = [
+    "zensical>=0.0.54",
+    "linkify-it-py>=2.1.0",
+    "certifi>=2024.2",
+    "ruamel.yaml>=0.18",
+    "structlog>=24",
+    "zensical-feeds>=0.2.0",
+    "tzdata>=2026.4",
+    "pandas>=3.1.2",
+    "tabulate>=0.10.0",
+]
+
+[project.entry-points."markdown.extensions"]
+md_comments = "tools.md_comments:makeExtension"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tools"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-readable",
+    "ruff>=0.16.7",
+    "ty>=0.0.80",
+]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib"
