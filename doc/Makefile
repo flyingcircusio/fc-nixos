@@ -7,22 +7,22 @@ all: checkout-versioned-docs gen-platform-versions html feeds
 TOOL_ARGS := $(if $(MATCHED),--matched $(MATCHED),)
 
 gen-platform-versions: 
-	./appenv python -m tools.gen_platform_versions $(TOOL_ARGS)
+	uv run --module tools.gen_platform_versions $(TOOL_ARGS)
 
 checkout-versioned-docs: 
-	./appenv python -m tools.checkout_versioned_docs $(TOOL_ARGS)
+	uv run --module tools.checkout_versioned_docs $(TOOL_ARGS)
 
 html:
-	./zensical build
+	uv run zensical build
 
 # Release-notes RSS feed (zensical-feeds companion CLI -- zensical has
 # no plugin API yet). Runs AFTER html: the feed lands in _build/ next
 # to the HTML, so CI's artifact upload ships it automatically.
 feeds:
-	./zensical-feeds
+	uv run zensical-feeds
 
 serve: checkout-versioned-docs gen-platform-versions
-	./zensical serve
+	uv run zensical serve
 
 VERSIONED_DIRS := 25.11 26.05
 
@@ -39,10 +39,10 @@ test:
 # Dev-only quality gates (same uv venv as test): ruff lint and the ty
 # type checker over tools/ and tests/.
 lint:
-	uv run ruff check tools tests
+	uvx ruff check tools tests
 
 typecheck:
-	uv run ty check tools tests
+	uvx ty check tools tests
 
 # Full quality gate: lint + types + tests (what CI enforces).
 check: lint typecheck test
