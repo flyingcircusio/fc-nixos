@@ -165,11 +165,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795443465,
-        "narHash": "sha256-o2aUmuknjY6yDAfMThdu3RPb2Vxs5WqalX0+H8x5bgE=",
+        "lastModified": 1795953092,
+        "narHash": "sha256-MeVlOkk1wDHTRkhADTQO4oiy2pyNLJiKrqJbpnfflyE=",
         "owner": "flyingcircusio",
         "repo": "nixpkgs",
-        "rev": "0dd7422e11f110afadb90bd96219b3b1b7cd859b",
+        "rev": "b18d3da97589cfa7abb075e7bca4299c7cd4bfcf",
         "type": "github"
       },
       "original": {

@@ -40,9 +40,9 @@
     "version": "5.3p9"
   },
   "bind": {
-    "name": "bind-9.20.30",
+    "name": "bind-9.20.31",
     "pname": "bind",
-    "version": "9.20.30"
+    "version": "9.20.31"
   },
   "binutils": {
     "name": "binutils-wrapper-2.46",
@@ -70,9 +70,9 @@
     "version": "9.14.0"
   },
   "ceph": {
-    "name": "ceph-14.2.22",
+    "name": "ceph-16.2.15",
     "pname": "ceph",
-    "version": "14.2.22"
+    "version": "16.2.15"
   },
   "ceph-pacific.ceph": {
     "name": "ceph-16.2.15",
@@ -90,14 +90,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-158.0.8127.36",
+    "name": "chromedriver-unwrapped-158.0.8127.88",
     "pname": "chromedriver-unwrapped",
-    "version": "158.0.8127.36"
+    "version": "158.0.8127.88"
   },
   "chromium": {
-    "name": "chromium-158.0.8127.36",
+    "name": "chromium-158.0.8127.88",
     "pname": "chromium",
-    "version": "158.0.8127.36"
+    "version": "158.0.8127.88"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.5",
@@ -171,9 +171,9 @@
     "version": "5.3.28"
   },
   "discourse": {
-    "name": "discourse-2026.9.2",
+    "name": "discourse-2026.10.2",
     "pname": "discourse",
-    "version": "2026.9.2"
+    "version": "2026.10.2"
   },
   "dnsmasq": {
     "name": "dnsmasq-2.93",
@@ -201,9 +201,9 @@
     "version": "1.12.33"
   },
   "erlang": {
-    "name": "erlang-28.5.0.8",
+    "name": "erlang-28.5.0.9",
     "pname": "erlang",
-    "version": "28.5.0.8"
+    "version": "28.5.0.9"
   },
   "exif": {
     "name": "exif-0.6.22",
@@ -231,9 +231,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-160.0.1",
+    "name": "firefox-161.0",
     "pname": "firefox",
-    "version": "160.0.1"
+    "version": "161.0"
   },
   "gcc": {
     "name": "gcc-wrapper-15.3.0",
@@ -256,9 +256,9 @@
     "version": "2.54.0"
   },
   "gitaly": {
-    "name": "gitaly-19.5.8",
+    "name": "gitaly-19.5.9",
     "pname": "gitaly",
-    "version": "19.5.8"
+    "version": "19.5.9"
   },
   "github-runner": {
     "name": "github-runner-2.338.2",
@@ -266,9 +266,9 @@
     "version": "2.338.2"
   },
   "gitlab": {
-    "name": "gitlab-19.5.8",
+    "name": "gitlab-19.5.9",
     "pname": "gitlab",
-    "version": "19.5.8"
+    "version": "19.5.9"
   },
   "gitlab-container-registry": {
     "name": "gitlab-container-registry-4.43.0",
@@ -276,14 +276,14 @@
     "version": "4.43.0"
   },
   "gitlab-ee": {
-    "name": "gitlab-ee-19.5.8",
+    "name": "gitlab-ee-19.5.9",
     "pname": "gitlab-ee",
-    "version": "19.5.8"
+    "version": "19.5.9"
   },
   "gitlab-pages": {
-    "name": "gitlab-pages-19.5.8",
+    "name": "gitlab-pages-19.5.9",
     "pname": "gitlab-pages",
-    "version": "19.5.8"
+    "version": "19.5.9"
   },
   "gitlab-runner": {
     "name": "gitlab-runner-19.5.3",
@@ -291,9 +291,9 @@
     "version": "19.5.3"
   },
   "gitlab-workhorse": {
-    "name": "gitlab-workhorse-19.5.8",
+    "name": "gitlab-workhorse-19.5.9",
     "pname": "gitlab-workhorse",
-    "version": "19.5.8"
+    "version": "19.5.9"
   },
   "glibc": {
     "name": "glibc-2.42-103",
@@ -356,9 +356,9 @@
     "version": "21.0.13.1+2"
   },
   "jetbrains.jdk": {
-    "name": "jetbrains-jdk-jcef-25.0.2-b329.72",
+    "name": "jetbrains-jdk-jcef-25.0.5.1-b635.102",
     "pname": "jetbrains-jdk-jcef",
-    "version": "25.0.2-b329.72"
+    "version": "25.0.5.1-b635.102"
   },
   "jetty": {
     "name": "jetty-12.1.10",
@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.64",
+    "name": "linux-6.18.65",
     "pname": "linux",
-    "version": "6.18.64"
+    "version": "6.18.65"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.64",
+    "name": "linux-6.18.65",
     "pname": "linux",
-    "version": "6.18.64"
+    "version": "6.18.65"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.64",
+    "name": "linux-6.18.65",
     "pname": "linux",
-    "version": "6.18.64"
+    "version": "6.18.65"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -585,19 +585,19 @@
     "version": "2.9.1"
   },
   "nginx": {
-    "name": "nginx-1.30.7",
+    "name": "nginx-1.30.8",
     "pname": "nginx",
-    "version": "1.30.7"
+    "version": "1.30.8"
   },
   "nginxMainline": {
-    "name": "nginx-1.31.9",
+    "name": "nginx-1.31.10",
     "pname": "nginx",
-    "version": "1.31.9"
+    "version": "1.31.10"
   },
   "nginxStable": {
-    "name": "nginx-1.30.7",
+    "name": "nginx-1.30.8",
     "pname": "nginx",
-    "version": "1.30.7"
+    "version": "1.30.8"
   },
   "nix": {
     "name": "nix-2.34.9",
@@ -802,9 +802,9 @@
     "version": "127"
   },
   "postfix": {
-    "name": "postfix-3.11.7",
+    "name": "postfix-3.11.8",
     "pname": "postfix",
-    "version": "3.11.7"
+    "version": "3.11.8"
   },
   "postgresql": {
     "name": "postgresql-17.12",
@@ -907,9 +907,9 @@
     "version": "3.12.0"
   },
   "prosody": {
-    "name": "prosody-13.0.6",
+    "name": "prosody-13.0.8",
     "pname": "prosody",
-    "version": "13.0.6"
+    "version": "13.0.8"
   },
   "python3": {
     "name": "python3-3.13.18",
@@ -996,11 +996,6 @@
     "pname": "urllib3",
     "version": "2.7.0"
   },
-  "qemu-ceph-nautilus": {
-    "name": "qemu-6.0.0",
-    "pname": "qemu",
-    "version": "6.0.0"
-  },
   "qemu-ceph-pacific": {
     "name": "qemu-10.2.4",
     "pname": "qemu",
@@ -1032,9 +1027,9 @@
     "version": "1.8.1"
   },
   "roundcube": {
-    "name": "roundcube-1.7.6",
+    "name": "roundcube-1.7.7",
     "pname": "roundcube",
-    "version": "1.7.6"
+    "version": "1.7.7"
   },
   "rsync": {
     "name": "rsync-3.5.2",
