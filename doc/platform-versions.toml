@@ -1,12 +1,12 @@
 [stable]
 ver = "26.05"
-rev = "new-docs-fc-26.05-production"
+ref = "PL-134068-docs-26.05"
 
 [[prerelease]]
 ver = "26.11"
-rev = "PL-134068-integrate-docs"
+ref = "PL-134068-integrate-docs"
 
 [[sunsetting]]
 ver = "25.11"
-rev = "new-docs-fc-25.11-production"
+ref = "PL-134068-docs-25.11"
 

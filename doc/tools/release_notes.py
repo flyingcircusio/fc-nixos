@@ -98,12 +98,9 @@ from tools._cli import DOC_ROOT, REPO_ROOT, configure_cli_logging
 from tools.gen_platform_versions import VersionSet, load_versions
 from tools.vcs_backend import (
     GitBackend,
-    HgBackend,
-    NoVcsBackendError,
     RefResolutionError,
     VcsError,
-    detect_backend,
-    run_vcs,
+    run,
 )
 
 log = structlog.get_logger()
@@ -392,40 +389,25 @@ def collect_fragments(fragment_dir: Path) -> CollectedFragments:
 
 
 def collect_commits(
-    backend: HgBackend | GitBackend, ref: str, branch: str
+    backend: GitBackend, ref: str, branch: str
 ) -> list[str]:
     """The ``Collect changelog fragments`` commits on *branch*, newest first.
 
     hg walks ``::<ref>`` with a keyword search, git greps its log from the
     resolved ``refs/remotes/origin/<branch>`` commit -- both strictly local.
     """
-    if isinstance(backend, HgBackend):
-        proc = run_vcs(
-            [
-                "hg",
-                "log",
-                "-r",
-                f"reverse(::{ref})",
-                "-k",
-                COLLECT_MESSAGE,
-                "-T",
-                "{node}\n",
-            ],
-            backend.repo,
-        )
-    else:
-        proc = run_vcs(
-            [
-                "git",
-                "--no-pager",
-                "log",
-                "--format=%H",
-                "--grep",
-                COLLECT_MESSAGE,
-                ref,
-            ],
-            backend.repo,
-        )
+    proc = run(
+        [
+            "git",
+            "--no-pager",
+            "log",
+            "--format=%H",
+            "--grep",
+            COLLECT_MESSAGE,
+            ref,
+        ],
+        backend.repo,
+    )
     if proc.returncode != 0:
         msg = (
             f"cannot enumerate {COLLECT_MESSAGE!r} commits on {branch!r} "
@@ -438,7 +420,7 @@ def collect_commits(
 
 
 def derive_release_chain(
-    backend: HgBackend | GitBackend, branch: str, release_id: str
+    backend: GitBackend, branch: str, release_id: str
 ) -> tuple[str, str] | None:
     """The ``(old, new)`` compare chain for *release_id* on *branch*.
 
@@ -481,12 +463,12 @@ def derive_release_chain(
     return old_rev, new_rev
 
 
-def _json_at(backend: HgBackend | GitBackend, rev: str, path: str) -> dict | None:
+def _json_at(backend: GitBackend, rev: str, path: str) -> dict | None:
     """Parsed JSON content of *path* at *rev* (None when absent/broken)."""
     return package_versions_json(backend.read_file(rev, path))
 
 
-def nixpkgs_rev(backend: HgBackend | GitBackend, rev: str) -> str | None:
+def nixpkgs_rev(backend: GitBackend, rev: str) -> str | None:
     """The pinned nixpkgs rev at *rev* (from ``release/versions.json``)."""
     data = _json_at(backend, rev, VERSIONS_JSON)
     if not isinstance(data, dict):
@@ -498,7 +480,7 @@ def nixpkgs_rev(backend: HgBackend | GitBackend, rev: str) -> str | None:
 
 
 def release_package_diff(
-    backend: HgBackend | GitBackend, chain: tuple[str, str]
+    backend: GitBackend, chain: tuple[str, str]
 ) -> list[str]:
     """The generated Pull-upstream entries for one *chain* (old, new)."""
     old_rev, new_rev = chain
@@ -546,7 +528,7 @@ def fetch_channel_url(branch: str, release_id: str) -> str | None:
 
 
 def render_detailed_changes(
-    backend: HgBackend | GitBackend,
+    backend: GitBackend,
     contributing: Sequence[tuple[str, str]],
     release_id: str,
     *,
@@ -568,27 +550,9 @@ def render_detailed_changes(
         old_rev, new_rev = chain
         old_np = nixpkgs_rev(backend, old_rev)
         new_np = nixpkgs_rev(backend, new_rev)
-        parts: list[str] = []
-        if isinstance(backend, GitBackend):
-            parts.append(
-                "[platform code]("
-                f"https://github.com/flyingcircusio/fc-nixos/compare/"
-                f"{old_rev}...{new_rev})"
-            )
-        else:
-            log.warning(
-                "platform-compare-unavailable-hg-shamap",
-                version=ver,
-                branch=branch,
-                old_node=old_rev[:12],
-                new_node=new_rev[:12],
-                hint=(
-                    "hg node hashes cannot be mapped to the GitHub SHAs the "
-                    "compare link needs (shamap lives in the mirror "
-                    "converter) -- fill the link manually instead of faking "
-                    "a SHA"
-                ),
-            )
+        parts = [
+            "[platform code](https://github.com/flyingcircusio/fc-nixos/compare/{old_rev}...{new_rev})"
+        ]
         if old_np and new_np:
             parts.append(
                 "[nixpkgs/upstream changes]("
@@ -621,7 +585,7 @@ class Contribution:
 
 
 def _find_contributions(
-    backend: HgBackend | GitBackend,
+    backend: GitBackend,
     versions: VersionSet,
     release_id: str,
     *,
@@ -676,7 +640,7 @@ def _find_contributions(
 
 
 def _collect_mode_page(
-    versions: VersionSet, repo: Path, backend: HgBackend | GitBackend | None
+    versions: VersionSet, repo: Path, backend: GitBackend
 ) -> tuple[list[tuple[str, str]], list[tuple[str, str]], list[str]]:
     """(impact_blocks, platform_blocks, detailed_lines) from fragments."""
     fragment_dir = repo / "changelog.d"
@@ -708,7 +672,7 @@ def _collect_mode_page(
 def _collect_mode_diff(
     versions: VersionSet,
     repo: Path,
-    backend: HgBackend | GitBackend | None,
+    backend: GitBackend,
     ver: str,
 ) -> list[str]:
     """Package diff of the prepared release: last collect commit vs tree.
@@ -730,17 +694,16 @@ def _collect_mode_diff(
     new_pkgs = package_versions_json(new_path.read_text(encoding="utf-8"))
     branch = production_branch(versions.stable.ver)
     old_rev = None
-    if backend is not None:
-        try:
-            ref = backend.resolve_ref(branch)
-            commits = collect_commits(backend, ref, branch)
-            old_rev = commits[0] if commits else None
-        except (RefResolutionError, VcsError) as exc:
-            log.info(
-                "collect-base-unavailable",
-                branch=branch,
-                reason=str(exc)[:200],
-            )
+    try:
+        ref = backend.resolve_ref(branch)
+        commits = collect_commits(backend, ref, branch)
+        old_rev = commits[0] if commits else None
+    except (RefResolutionError, VcsError) as exc:
+        log.info(
+            "collect-base-unavailable",
+            branch=branch,
+            reason=str(exc)[:200],
+        )
     if old_rev is None:
         log.warning(
             "package-diff-skipped",
@@ -751,7 +714,6 @@ def _collect_mode_diff(
             version=ver,
         )
         return []
-    assert backend is not None  # old_rev only resolves through the seam
     old_pkgs = _json_at(backend, old_rev, PACKAGE_VERSIONS_JSON)
     important_raw = _json_at(backend, old_rev, IMPORTANT_PACKAGES_JSON)
     if old_pkgs is None:
@@ -800,24 +762,13 @@ def run_release_notes(
         )
     versions = load_versions(config_path)
 
-    backend: HgBackend | GitBackend | None = None
-    try:
-        backend = detect_backend(repo)
-    except NoVcsBackendError:
-        log.info(
-            "collect-mode-no-vcs",
-            repo=str(repo),
-            reason="no .hg/ and no .git/ -- reading working-tree fragments",
-        )
+    backend = GitBackend(repo)
 
     contributing = (
         _find_contributions(backend, versions, release_id, detailed=detailed)
-        if backend is not None
-        else []
     )
 
     if contributing:
-        assert backend is not None  # contributions come from the seam only
         impact_blocks: list[tuple[str, str]] = []
         platform_blocks: list[tuple[str, str]] = []
         for contribution in contributing:

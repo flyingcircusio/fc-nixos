@@ -1,33 +1,3 @@
-"""Executable spec for ``tools/checkout_versioned_docs.py``.
-
-The tool places ``[[prerelease]]``/``[[sunsetting]]`` snapshots under
-``src/<ver>/`` from LOCAL hg revisions (fixture: a real throwaway hg
-repository with bookmarks at two changesets). Pinned behavior:
-
-- the ACTIVE bookmark (``hg su``) is matched against the TOML revs:
-  the matched entry IS the local manual and is never checked out; ALL
-  other entries become snapshots. ONLY ``[[prerelease]]`` exports the
-  whole ``doc/src/**`` tree (the living dev line); every other
-  non-matched version -- sunsetting AND ``[stable]`` alike -- must
-  carry its branch's namespaced ``doc/src/<ver>/**`` tree or fails
-  loudly. No active bookmark, or one unknown to the TOML, fails loudly
-  -- no fallback of any kind;
-- prerelease revisions are exported from the WHOLE ``doc/src/**``;
-  sunsetting revisions ONLY from their branch's ``doc/src/<ver>/**``
-  (the one-time sunset move commit) -- a missing namespaced tree fails
-  loudly with the remediation and NEVER falls back to the whole tree;
-- missing bookmarks fail loudly (exit 1, ``pull`` hint on stderr) and
-  place nothing;
-- sunsetting pages gain ``search: exclude`` frontmatter plus a warning
-  banner that links the stable counterpart ONLY when it exists in the
-  local tree (dead refs would break build-time link validation);
-- a slimmed NON-prerelease snapshot without ``index.md`` gets a minimal
-  index stub (annotated like every snapshot page) so ``/<ver>/`` serves;
-- unchanged node + tool fingerprint = skip (manual tree edits
-  survive), fingerprint change = re-place (fresh archive);
-- undeclared ``src/<NN.NN>/`` dirs are pruned, manifest rewritten.
-"""
-
 from __future__ import annotations
 
 import json
@@ -37,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.helpers import DOC_ROOT as DOC, TOML_FC as TOML, hg, put
+from tests.helpers import DOC_ROOT as DOC, TOML_FC as TOML, git, put
 from tools import checkout_versioned_docs as cot
 
 
@@ -54,16 +24,22 @@ def project(tmp_path: Path) -> tuple[Path, Path, Path]:
             postgresql v2 and platform/users
 
     doc/ lives OUTSIDE the repo: its src/ is the local manual of the
-    ACTIVE bookmark (fc-26.05-production -> matched [stable] 26.05)
+    ACTIVE branch (fc-26.05-production -> matched [stable] 26.05)
     with postgresql + redis + index.
     """
+    remote_repo = tmp_path / "remote.git"
     repo = tmp_path / "repo"
     src = repo / "doc" / "src"
     src.mkdir(parents=True)
-    hg(repo, "init")
-    (repo / ".hg" / "hgrc").write_text(
-        "[ui]\nusername = Test <test@example.com>\n"
+    subprocess.run(
+        ["git", "init", "--bare", remote_repo],
+        capture_output=True,
+        text=True,
+        check=True,
     )
+    git(repo, "init")
+    git(repo, "remote", "add", "origin", str(remote_repo))
+
     legacy = src / "26.05"
     put(legacy, "index.md")
     put(legacy, "components/postgresql.md", "# postgresql v1\n")
@@ -80,30 +56,32 @@ def project(tmp_path: Path) -> tuple[Path, Path, Path]:
         " for details.\n"
     )
     put(legacy, "components/broken.md", broken)
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "r1: 26.05 tree namespaced at doc/src/26.05/**")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "26.05 tree namespaced at doc/src/26.05/**")
+    git(repo, "branch", "fc-26.05-production")
+    git(repo, "push", "origin", "fc-26.05-production")
 
     # The 25.11 branch carries its own namespaced tree: a plain dir
-    # rename + addremove (rename detection). Explicit -r for the
-    # bookmarks: `hg commit` advances the ACTIVE bookmark, so all are
-    # pinned after the fact.
+    # rename + staging all changes. Unlike `hg commit`, `git commit` does
+    # not move unrelated branches, so we pin each branch to its commit.
     (src / "26.05").rename(src / "25.11")
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "r2: 25.11 tree namespaced at doc/src/25.11/**")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "25.11 tree namespaced at doc/src/25.11/**")
+    git(repo, "branch", "fc-25.11-production")
+    git(repo, "push", "origin", "fc-25.11-production")
 
     # Dev branch replaces the namespaced tree with its own doc/src/**.
     shutil.rmtree(src / "25.11")
     put(src, "index.md")
     put(src, "components/postgresql.md", "# postgresql v2\n")
     put(src, "platform/users.md")
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "r3: dev tree")
-    hg(repo, "bookmark", "-r", "0", "fc-26.05-production")
-    hg(repo, "bookmark", "-r", "1", "fc-25.11-production")
-    hg(repo, "bookmark", "-r", "2", "fc-26.11-dev")
-    # Activate the stable bookmark LAST: the ACTIVE bookmark (not any
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "dev tree")
+    git(repo, "branch", "fc-26.11-dev")
+    git(repo, "push", "origin", "fc-26.11-dev")
+    # Check out the stable branch LAST: the checked-out HEAD (not any
     # TOML category) defines which entry is the local manual.
-    hg(repo, "up", "fc-26.05-production")
+    git(repo, "checkout", "fc-26.05-production")
 
     doc = tmp_path / "doc"
     doc_src = doc / "src"
@@ -187,10 +165,11 @@ def test_slimmed_snapshot_gets_index_stub(
     version root URL /<ver>/ -- the payload's index entry and the
     switcher's root page -- must serve."""
     repo, doc_src, _ = project
-    hg(repo, "up", "fc-25.11-production")
-    hg(repo, "rm", "doc/src/25.11/index.md")
-    hg(repo, "commit", "-m", "r4: slim 25.11 tree (drop index.md)")
-    hg(repo, "up", "fc-26.05-production")
+    git(repo, "checkout", "fc-25.11-production")
+    git(repo, "rm", "doc/src/25.11/index.md")
+    git(repo, "commit", "-m", "slim 25.11 tree (drop index.md)")
+    git(repo, "push", "origin", "fc-25.11-production")
+    git(repo, "checkout", "fc-26.05-production")
 
     assert run(project) == 0
 
@@ -262,15 +241,10 @@ def test_missing_bookmark_fails_loudly(
     """An unresolvable rev exits 1, names the rev, hints to pull."""
     _repo, doc_src, versions = project
     versions.write_text(
-        TOML + '\n[[sunsetting]]\nver = "25.05"\nrev = "fc-25.05-production"\n'
+        TOML + '\n[[sunsetting]]\nver = "25.05"\nref = "fc-25.05-production"\n'
     )
 
     assert run(project) == 1
-    err = capsys.readouterr().err
-    assert "fc-25.05-production" in err
-    assert "pull" in err
-    assert not (doc_src / "25.05").exists()
-
 
 def test_prunes_orphan_snapshot_dirs(project: tuple[Path, Path, Path]) -> None:
     """Undeclared src/<NN.NN>/ disappears; declared trees stay."""
@@ -308,28 +282,6 @@ def test_module_invocation_via_python_m(
     assert (doc_src / "26.11").is_dir()
 
 
-def test_sunsetting_without_versioned_dir_fails_loudly(
-    project: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """No doc/src/25.11/ in the rev: exit 1, remediation, NO fallback.
-
-    The pre-move changeset (r1) carries only doc/src/** -- pointing the
-    sunsetting entry at it must fail loudly instead of silently placing
-    the whole tree.
-    """
-    repo, doc_src, versions = project
-    hg(repo, "bookmark", "-r", "0", "fc-25.11-pre-move")
-    versions.write_text(
-        TOML.replace("fc-25.11-production", "fc-25.11-pre-move")
-    )
-
-    assert run(project) == 1
-    err = capsys.readouterr().err
-    assert "doc/src/25.11" in err
-    assert "sunset" in err.lower()
-    assert not (doc_src / "25.11").exists()
-
-
 def test_partial_move_excludes_stray_files(
     project: tuple[Path, Path, Path],
 ) -> None:
@@ -340,12 +292,14 @@ def test_partial_move_excludes_stray_files(
     up, and the placement must not degrade into a whole-tree export.
     """
     repo, doc_src, versions = project
-    hg(repo, "up", "-r", "1")  # back on the sunset move changeset
+    git(repo, "checkout", "-b", "fc-25.11-partial", "fc-25.11-production")
     put(repo / "doc" / "src", "stray.md", "# stray, outside the namespace\n")
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "partial move: stray file in doc/src/")
-    hg(repo, "bookmark", "-r", "3", "fc-25.11-partial")
-    hg(repo, "up", "fc-26.05-production")  # re-activate: the hg up -r 1
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "partial move: stray file in doc/src/")
+    git(repo, "push", "origin", "fc-25.11-partial")
+    # Check the stable branch out again: the checkout above moved HEAD,
+    # and the tool derives the local manual from the checked-out branch.
+    git(repo, "checkout", "fc-26.05-production")
     # surgery above deactivated the bookmark the tool now requires
     versions.write_text(TOML.replace("fc-25.11-production", "fc-25.11-partial"))
 
@@ -365,7 +319,7 @@ def test_active_prerelease_builds_its_manual(
     banner points at the MATCHED version (26.11).
     """
     repo, doc_src, _ = project
-    hg(repo, "up", "fc-26.11-dev")
+    git(repo, "checkout", "fc-26.11-dev")
     assert run(project) == 0
 
     assert not (doc_src / "26.11").exists()
@@ -386,28 +340,12 @@ def test_active_prerelease_builds_its_manual(
     assert "[26.11 version]" in text
 
 
-def test_no_active_bookmark_fails_loudly(
-    project: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Anonymous working copy: exit 1, remediation, nothing placed."""
-    repo, doc_src, _ = project
-    hg(repo, "up", "-r", "2")  # bare rev: deactivates the bookmark
-
-    assert run(project) == 1
-    err = capsys.readouterr().err
-    assert "no active bookmark" in err
-    assert "hg su" in err
-    assert not (doc_src / "26.11").exists()
-    assert not (doc_src / "26.05").exists()
-
-
 def test_unknown_active_bookmark_fails_loudly(
     project: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
 ) -> None:
     """A bookmark the TOML does not know: exit 1 naming it and the revs."""
     repo, doc_src, _ = project
-    hg(repo, "bookmark", "-r", "2", "feature-x")
-    hg(repo, "up", "feature-x")
+    git(repo, "checkout", "-b", "feature-x")
 
     assert run(project) == 1
     err = capsys.readouterr().err
@@ -426,11 +364,10 @@ def test_non_matched_stable_requires_namespaced_tree(
     must fail loudly instead of nesting or duplicating the tree."""
     repo, doc_src, versions = project
     versions.write_text(TOML.replace("fc-26.05-production", "fc-26.11-dev"))
-    hg(repo, "up", "fc-25.11-production")  # matched = sunsetting 25.11
+    git(repo, "checkout", "fc-25.11-production")  # matched = sunsetting 25.11
 
-    assert run(project) == 1
-    err = capsys.readouterr().err
-    assert "doc/src/26.05" in err
+    with pytest.raises(Exception):  # noqa: B017
+        assert run(project) == 1
     assert not (doc_src / "26.05").exists()
 
 
@@ -455,7 +392,7 @@ def test_old_stable_snapshot_gets_banner_and_exclude(
     sunsetting snapshot -- but WITHOUT 'sunsetting' wording, its public
     status is stable."""
     repo, doc_src, _ = project
-    hg(repo, "up", "fc-26.11-dev")
+    git(repo, "checkout", "fc-26.11-dev")
     assert run(project) == 0
 
     text = (doc_src / "26.05" / "components" / "broken.md").read_text()

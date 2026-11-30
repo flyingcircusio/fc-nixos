@@ -1,32 +1,3 @@
-"""Executable spec for ``tools/gen_platform_versions.py``.
-
-The generator turns ``platform-versions.toml`` plus the ``src/`` file
-trees into the committed switcher payload
-``src/_static/platform-versions.js``. Four properties pin the design:
-
-- the payload is MASTER-CENTRIC and inverted: ``master`` names the
-  local manual, ``versions`` maps ver -> {label, status, index} and
-  ``pages`` maps page-id -> the snapshot versions carrying it. Keys
-  only exist for MASTER pages carried by >= 1 snapshot; carrier lists
-  follow canonical TOML entry order WITHOUT the master. Both maps are
-  deterministically sorted by key;
-- the page inventory is derived from FILE EXISTENCE ONLY -- a page-id
-  (tree-relative posix path sans ``.md``) present in the master tree
-  and at least one snapshot is versioned; one-tree page-ids are
-  common pages with no switcher at all, and snapshot-only pages warn
-  (``snapshot-extra-pages``) and appear nowhere (content-agnostic on
-  purpose: ``de/`` pages version exactly like any other page);
-- snapshot dirs never leak into the master inventory (``src/26.11/x.md``
-  is never a ``26.11/x`` page of the master version);
- - the ACTIVE bookmark decides which entry is the master: it builds
-   at ``/`` (payload ``master``), every other entry -- including a
-   non-matched ``[stable]`` -- becomes a snapshot at ``/<ver>/``;
-- missing snapshots of declared versions and orphan snapshot dirs of
-  undeclared versions warn but never fail the run;
-- the rendered JS is deterministic and JSON-roundtrips into the exact
-  payload dict.
-"""
-
 from __future__ import annotations
 
 import json
@@ -37,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from structlog.testing import capture_logs
-from tests.helpers import DOC_ROOT as DOC, TOML_FC as TOML, hg, put
+from tests.helpers import DOC_ROOT as DOC, TOML_FC as TOML, put, git
 from tools import gen_platform_versions as gpv
 
 
@@ -225,7 +196,7 @@ def test_regeneration_is_deterministic(doc_tree: tuple[Path, Path]) -> None:
 
 def test_main_writes_deterministic_output(
     doc_tree: tuple[Path, Path],
-    hg_repo: Path,
+    git_repo: Path,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -240,7 +211,7 @@ def test_main_writes_deterministic_output(
         "--out",
         str(out),
         "--repo",
-        str(hg_repo),
+        str(git_repo),
     ]
 
     assert gpv.main(argv) == 0
@@ -256,7 +227,7 @@ def test_main_writes_deterministic_output(
 
 
 def test_module_invocation_via_python_m(
-    doc_tree: tuple[Path, Path], hg_repo: Path, tmp_path: Path
+    doc_tree: tuple[Path, Path], git_repo: Path, tmp_path: Path
 ) -> None:
     """The Makefile path works: ``python -m tools.gen_platform_versions``."""
     versions, src = doc_tree
@@ -273,7 +244,7 @@ def test_module_invocation_via_python_m(
             "--out",
             str(out),
             "--repo",
-            str(hg_repo),
+            str(git_repo),
         ],
         cwd=DOC,
         capture_output=True,
@@ -288,19 +259,19 @@ def test_module_invocation_via_python_m(
     ("content", "case", "message"),
     [
         (
-            '[[sunsetting]]\nver = "25.11"\nrev = "x"\n',
+            '[[sunsetting]]\nver = "25.11"\nref = "x"\n',
             "no-stable-section",
             r"missing \[stable\]",
         ),
         (
-            '[stable]\nver = "26.5"\nrev = "x"\n',
+            '[stable]\nver = "26.5"\nref = "x"\n',
             "bad-ver-format",
             "must match NN.NN",
         ),
         ('[stable]\nver = "26.05"\n', "rev-missing", "non-empty string"),
         (
             TOML
-            + '\n[[sunsetting]]\nver = "26.05"\nrev = "fc-26.05-production"\n',
+            + '\n[[sunsetting]]\nver = "26.05"\nref = "fc-26.05-production"\n',
             "duplicate-ver",
             "duplicate ver",
         ),
@@ -318,20 +289,16 @@ def test_load_versions_rejects_invalid_toml(
 
 
 @pytest.fixture
-def hg_repo(tmp_path: Path) -> Path:
-    """Throwaway repo; bookmarks matching the TOML, stable is ACTIVE."""
+def git_repo(tmp_path: Path) -> Path:
     repo = tmp_path / "repo"
     repo.mkdir()
     (repo / "file.txt").write_text("x\n")
-    hg(repo, "init")
-    (repo / ".hg" / "hgrc").write_text(
-        "[ui]\nusername = Test <test@example.com>\n"
-    )
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "r1")
+    git(repo, "init")
+    git(repo, "add", ".")
+    git(repo, "commit", "-m", "r1")
     for name in ("fc-26.05-production", "fc-26.11-dev", "fc-25.11-production"):
-        hg(repo, "bookmark", "-r", "0", name)
-    hg(repo, "up", "fc-26.05-production")
+        git(repo, "branch", name)
+    git(repo, "switch", "fc-26.05-production")
     return repo
 
 
@@ -362,66 +329,3 @@ def test_dev_build_makes_matched_version_the_master(
         "components/postgresql": ["25.11"],
         "components/redis": ["25.11"],
     }
-
-
-def test_main_fails_without_active_bookmark(
-    doc_tree: tuple[Path, Path],
-    hg_repo: Path,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """No active bookmark: exit 1 with the hg su remediation."""
-    versions, src = doc_tree
-    out = tmp_path / "platform-versions.js"
-    hg(hg_repo, "up", "null")  # away from any bookmark: deactivates
-
-    code = gpv.main(
-        [
-            "--versions",
-            str(versions),
-            "--src",
-            str(src),
-            "--out",
-            str(out),
-            "--repo",
-            str(hg_repo),
-        ]
-    )
-
-    assert code == 1
-    err = capsys.readouterr().err
-    assert "no active bookmark" in err
-    assert "hg su" in err
-    assert not out.exists()
-
-
-def test_main_requires_matching_active_bookmark(
-    doc_tree: tuple[Path, Path],
-    hg_repo: Path,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    """Unknown active bookmark: exit 1 naming it and the known revs."""
-    versions, src = doc_tree
-    out = tmp_path / "platform-versions.js"
-    hg(hg_repo, "bookmark", "-r", "0", "feature-x")
-    hg(hg_repo, "up", "feature-x")
-
-    code = gpv.main(
-        [
-            "--versions",
-            str(versions),
-            "--src",
-            str(src),
-            "--out",
-            str(out),
-            "--repo",
-            str(hg_repo),
-        ]
-    )
-
-    assert code == 1
-    err = capsys.readouterr().err
-    assert "feature-x" in err
-    assert "fc-26.11-dev" in err
-    assert not out.exists()

@@ -33,7 +33,7 @@ from tests.helpers import (
 )
 from tools import gen_changes_index as gci
 from tools import release_notes as rn
-from tools.vcs_backend import GitBackend, HgBackend
+from tools.vcs_backend import GitBackend
 
 CHANNEL_URL = "https://hydra.flyingcircus.io/build/1/download/1/nixexprs.tar.xz"
 
@@ -399,23 +399,6 @@ def test_derive_release_chain_git(git_repo: Path):
     assert chain is not None
     old, new = chain
     assert (old, new) == _chain_shas(git_repo)
-
-
-def test_derive_release_chain_hg(hg_repo: Path):
-    backend = HgBackend(repo=hg_repo)
-    chain = rn.derive_release_chain(backend, "fc-26.05-production", "2026_004")
-    assert chain is not None
-    old, new = chain
-    nodes = hg(
-        hg_repo,
-        "log",
-        "-r",
-        "keyword('Collect changelog fragments')",
-        "-T",
-        "{node}\n",
-    ).split()
-    # the bare keyword revset iterates ascending (oldest first)
-    assert (old, new) == (nodes[0], nodes[1])
 
 
 def test_derive_release_chain_unknown_release_is_none(git_repo: Path):

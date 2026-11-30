@@ -34,15 +34,15 @@ clean:
 # the plain runtime venv (no pytest), so this goes through uv, which
 # creates/syncs doc/.venv from pyproject.toml + uv.lock first.
 test:
-	uv run pytest tests
+	uvx run pytest tests
 
 # Dev-only quality gates (same uv venv as test): ruff lint and the ty
 # type checker over tools/ and tests/.
 lint:
-	uvx ruff check tools tests
+	uvx run ruff check tools tests
 
 typecheck:
-	uvx ty check tools tests
+	uvx run ty check tools tests
 
 # Full quality gate: lint + types + tests (what CI enforces).
 check: lint typecheck test

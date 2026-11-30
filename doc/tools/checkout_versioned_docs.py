@@ -1,51 +1,11 @@
-"""Place version snapshots under ``src/<ver>/`` from LOCAL VCS revisions.
+"""Export non-matched ``platform-versions.toml`` revisions from local git into ``src/<ver>/``.
 
-The counterpart of ``tools.gen_platform_versions.py``: the entry
-matched by :mod:`tools.vcs_backend` (the hg repo's ACTIVE bookmark
-locally, or in a git mirror clone the ``--matched`` ref /
-``GITHUB_REF_NAME`` / checked-out branch) is the local
-manual -- never checked out. Every OTHER entry in
-``platform-versions.toml`` is resolved STRICTLY locally (hg:
-``hg log -r <rev>``, git: ``git rev-parse refs/remotes/origin/<rev>``
--- no network, no pull/fetch) and exported into ``src/<ver>/``.
-An unresolvable rev fails loudly -- no fallback of any kind.
-
-What gets exported depends on the status: ONLY prerelease revisions
-(the living dev line) export the WHOLE ``doc/src/**``; every other
-non-matched version -- sunsetting AND a non-matched ``[stable]``
-alike -- exports ONLY its branch's namespaced ``doc/src/<ver>/**``
-(the one-time sunset move commit). A non-prerelease revision without
-that namespaced tree fails loudly with the remediation -- it NEVER
-falls back to the whole tree, which would duplicate the stable
-manual under a versioned URL.
-
-Every placed snapshot is made link-clean first:
-:mod:`tools.snapshot_content_fixes` re-applies the fix table already
-landed on the integration line (dead split-era targets, old
-fetch-era sunsetting banners) to the branch content. On top, every
-NON-prerelease snapshot -- sunsetting and a non-matched ``[stable]``
-alike -- gets ``search: exclude`` frontmatter (keeping it out of the
-search index) and a warning banner linking the counterpart in the
-built manual when it exists; only the banner wording differs (an old
-stable's public status is stable, never sunsetting). A NON-prerelease
-snapshot whose slimmed branch tree lacks ``index.md`` gets a minimal
-index stub first (:func:`ensure_version_index`): the version root URL
-``/<ver>/`` -- the switcher payload's ``index`` entry and the root
-page of every version -- must serve. Otherwise
-prerelease snapshots stay verbatim: they ARE the integration line.
-
-A manifest (``src/.checkout-manifest.json``) records the exported ref
-(node hash or mirror-branch sha) per version plus the sha256 of this
-tool and the fix table (:mod:`tools.snapshot_content_fixes`). A
-version is skipped when BOTH are unchanged -- re-running never clobbers
-the placed tree, and editing this tool OR the fix table re-places every
-version (banner/frontmatter/fix-table logic may have changed). Undeclared
-``src/<NN.NN>/`` dirs are pruned.
-
-Regenerate via ``make checkout-versioned-docs`` (then
-``make gen-platform-versions`` to refresh the switcher payload).
+Missing revs or trees fail loudly.
+Prereleases export ``doc/src/**`` verbatim.
+Other versions export ``doc/src/<ver>/**``, apply content fixes, add ``search: exclude`` and a banner, and ensure ``index.md``.
+Manifest caching skips unchanged entries and prunes stale dirs.
+Run via ``make checkout-versioned-docs``.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -68,13 +28,14 @@ from tools.gen_platform_versions import (
 from tools.snapshot_content_fixes import fix_tree
 from tools.vcs_backend import (
     GitBackend,
-    HgBackend,
-    NamespacedTreeError,
     VcsError,
-    detect_backend,
     matched_entry,
 )
 
+
+class NamespacedTreeError(Exception):
+    """A non-prerelease revision lacks its ``doc/src/<ver>/`` tree."""
+    
 log = structlog.get_logger()
 
 # Only doc/src of a revision becomes a snapshot: the whole tree for a
@@ -134,47 +95,33 @@ def write_manifest(path: Path, manifest: dict) -> None:
 
 
 def ensure_namespaced_tree(
-    backend: HgBackend | GitBackend, entry: VersionEntry, ref: str
+    backend: GitBackend, entry: VersionEntry, ref: str
 ) -> None:
-    """Fail loudly when the revision lacks ``doc/src/<ver>/``.
+    """Fail loudly if *ref* lacks ``doc/src/<ver>/``.
 
-    Every NON-prerelease ``rev`` (sunsetting, or a non-matched
-    ``[stable]``) must point at the sunset move commit that namespaced
-    ``doc/src`` into ``doc/src/<ver>/``. A revision without that tree
-    (e.g. a pre-move changeset carrying the whole ``doc/src``) must
-    NEVER fall back to it -- the snapshot would duplicate the stable
-    manual under a versioned URL. The backend asks its VCS directly
-    (hg: ``hg files path:``, git: ``git ls-tree``) whether the tree
-    exists at *ref*; empty output means it does not.
+    Non-prerelease revisions must have the namespaced subtree.
+    Falling back to ``doc/src/`` is forbidden.
     """
     if backend.has_subtree(ref, namespaced_subtree(entry.ver).as_posix()):
         return
     msg = (
-        f"{entry.status} revision {ref[:12]} for ver {entry.ver} has "
-        f"no doc/src/{entry.ver}/ tree -- every non-prerelease "
-        f"snapshot must carry its branch's namespaced "
-        f"doc/src/{entry.ver}/ subtree: point rev at the changeset "
-        f"that moved doc/src into doc/src/{entry.ver}/ (the sunset "
-        f"move); revisions carrying only the whole doc/src tree are "
-        f"never a fallback"
+        f"{entry.status} ref {ref[:12]} for {entry.ver} lacks "
+        f"doc/src/{entry.ver}/; point at the sunset move commit."
     )
     raise NamespacedTreeError(msg)
 
 
 def checkout_version(
-    backend: HgBackend | GitBackend,
+    backend: GitBackend,
     src_root: Path,
     entry: VersionEntry,
     ref: str,
 ) -> Path:
-    """Export ``ref``'s docs as ``src_root/<ver>/`` (replacing any old tree).
+    """Export ``ref``'s docs as ``src_root/<ver>/``, replacing any prior tree
 
-    Prerelease revisions export the WHOLE ``doc/src/**`` (the living
-    dev line); every other status -- sunsetting and a non-matched
-    ``[stable]`` alike -- only its branch's namespaced
-    ``doc/src/<ver>/**`` (see :func:`ensure_namespaced_tree`). The
-    backend's export strips its own prefixes: pages land at the TOP
-    of ``src_root/<ver>/`` for both hg and git.
+    Prereleases export ``doc/src/**``.
+    Other statuses export ``doc/src/<ver>/**`` after checking the subtree.
+    Exported pages land directly under ``src_root/<ver>/``.
     """
     if entry.status == "prerelease":
         subtree = MASTER_SUBTREE
@@ -192,11 +139,7 @@ def checkout_version(
 
 
 def split_frontmatter(text: str) -> tuple[str, str]:
-    """Split into (frontmatter-with-delimiters, body); ("", text) if none.
-
-    A leading ``---`` without a closing ``---`` line is NOT frontmatter
-    (e.g. a stray horizontal rule) -- everything stays in the body.
-    """
+    """Split into (frontmatter-with-delimiters, body); ("", text) if none."""
     if not text.startswith("---\n"):
         return "", text
     end = text.find("\n---", 4)
@@ -223,15 +166,7 @@ def frontmatter_with_search_exclude(frontmatter: str) -> str:
 def process_snapshot(
     tree: Path, ver: str, status: str, stable_ver: str, src_root: Path
 ) -> int:
-    """Frontmatter + banner on every page of a non-prerelease snapshot.
-
-    Order matters: frontmatter must stay the FIRST thing in the file
-    (zensical only parses it there), the banner follows, then the
-    untouched body. The banner links the stable counterpart only when
-    the page exists in the local tree -- a dead ref would break the
-    build's link validation. ``status`` picks the banner wording
-    (:data:`STATUS_CLAUSE`). Returns the number of processed pages.
-    """
+    """Frontmatter + banner on every page of a non-prerelease snapshot."""
     clause = STATUS_CLAUSE[status]
     count = 0
     for page in sorted(tree.rglob("*.md")):
@@ -268,8 +203,7 @@ def banner(
         where = f"the [{stable_ver} manual]({up}index.md)"
     return (
         f'!!! warning "Documentation for platform version {ver}"\n'
-        f"    Platform version {ver} {clause} -- this page is kept for"
-        " reference.\n"
+        f"    Platform version {ver} {clause} -- this page is kept for reference.\n"
         f"    The stable documentation for this topic is {where}.\n\n"
     )
 
@@ -286,16 +220,11 @@ VERSION_INDEX_STUB = (
 
 
 def ensure_version_index(tree: Path, ver: str) -> bool:
-    """Write a minimal ``index.md`` when a slimmed snapshot lacks one.
+    """Write a minimal ``index.md`` stub if *tree* lacks one.
 
-    Slimmed version branches carry only their versioned subtrees
-    (``platform/``, ``components/``) -- without ``index.md`` the
-    version root URL ``/<ver>/`` (the switcher payload's ``index``
-    entry and the root page of every version) would 404. The stub is
-    written BEFORE :func:`process_snapshot` so it receives the same
-    ``search: exclude`` frontmatter and warning banner as every other
-    snapshot page. Returns True when a stub was written; an existing
-    ``index.md`` is never touched.
+    Missing index pages would 404 at ``/<ver>/``.
+    Write before snapshot processing so the stub gets normal page transforms.
+    Return True if written; leave existing files untouched.
     """
     index = tree / "index.md"
     if index.exists():
@@ -328,21 +257,14 @@ def run_checkout(
     repo: Path,
     matched_ref: str | None = None,
 ) -> tuple[int, int, list[str]]:
-    """Checkout driver: (checked-out, skipped, pruned) counts.
+    """Run version checkouts and return ``(checked_out, skipped, pruned)`` counts.
 
-    Shared by ``main`` and tests -- everything except argparse and log
-    configuration lives here. The entry selected by the VCS seam
-    (:func:`tools.vcs_backend.matched_entry`: ACTIVE bookmark for hg,
-    ``matched_ref``/``GITHUB_REF_NAME``/checked-out branch for git)
-    IS the local manual
-    and is never checked out; ALL other entries become snapshots, a
-    non-matched ``[stable]`` included (from its namespaced tree, like
-    a sunsetting version). Every placement is made link-clean (content
-    fixes) and every non-prerelease snapshot annotated (search-exclude
-    frontmatter + warning banner).
+    The matched entry stays the local manual and is never checked out.
+    Other entries export as snapshots, including non-matched ``[stable]`` from its namespaced tree.
+    All snapshots get content fixes; non-prerelease ones also get search exclusion and a banner.
     """
     versions = load_versions(versions_path)
-    backend = detect_backend(repo)
+    backend = GitBackend(repo)
     manual = matched_entry(versions, repo, matched_ref)
     entries = [e for e in versions.entries() if e.ver != manual.ver]
 
@@ -356,7 +278,7 @@ def run_checkout(
     checked = skipped = 0
 
     for entry in entries:
-        ref = backend.resolve_ref(entry.rev)
+        ref = backend.resolve_ref(entry.ref)
         if same_tool and recorded.get(entry.ver, {}).get("ref") == ref:
             log.info("checkout-skipped", ver=entry.ver, ref=ref[:12])
             skipped += 1

@@ -1,45 +1,4 @@
-"""Generate the version-switcher payload ``src/_static/platform-versions.js``.
-
-Two inputs, both on disk and strictly local:
-
-* ``platform-versions.toml`` -- the declared version set. The entry
-  whose ``rev`` is MATCHED (see :func:`tools.vcs_backend.matched_entry`)
-  is the LOCAL manual: it builds at ``/`` and is never checked out,
-  whatever its category. Every other entry -- including a non-matched
-  ``[stable]`` -- is placed as a snapshot under ``src/<ver>/`` by
-  ``tools/checkout_versioned_docs.py`` (each builds at ``/<ver>/``).
-  Matching is backend-dependent: an hg repo contributes its ACTIVE
-  bookmark, a git mirror clone the ``--matched`` flag,
-  ``GITHUB_REF_NAME``, or its checked-out branch.
-
-* the file trees -- the local ``src/`` tree plus every ``src/<ver>/``
-  snapshot. A page is identified by its URL-shaped page-id
-  (tree-relative path sans ``.md``, trailing ``index`` folded away:
-  ``getting-started/index.md`` -> ``getting-started``). The scan is
-  content-agnostic: WHAT a page contains never matters, only WHETHER
-  the file exists in a tree. Snapshot dirs never leak into the master
-  inventory: top-level ``src/<NN.NN>/`` dirs are skipped when scanning
-  the master version.
-
-The payload is MASTER-CENTRIC and inverted: keys are page-ids, values
-the snapshot versions carrying them::
-
-    {"master": "<ver>",
-     "versions": {"<ver>": {"label", "status", "index"}},  # keys sorted
-     "pages": {"<page-id>": ["<ver>", ...]}}               # keys sorted
-
-``pages`` has keys only for MASTER pages carried by at least one
-snapshot; each carrier list names the snapshots WITHOUT the master, in
-canonical TOML entry order. A page-id existing in only one tree is a
-common page and gets no switcher entry at all; a snapshot page without
-a master equivalent is excluded and warned about
-(``snapshot-extra-pages``) -- the switcher never offers a page the
-master manual does not have.
-
-The output file is COMMITTED (generated, never hand-edited). Regenerate
-via ``make gen-platform-versions`` after changing the TOML or after
-``make checkout-versioned-docs``.
-"""
+"""Generate the version-switcher payload ``src/_static/platform-versions.js``"""
 
 from __future__ import annotations
 
@@ -58,7 +17,7 @@ from tools.vcs_backend import VcsError, matched_entry
 
 log = structlog.get_logger()
 
-# Version format everywhere: two digits, dot, two digits (``26.05``).
+# Version format: two digits, dot, two digits (``26.05``).
 VERSION_RE = re.compile(r"\d{2}\.\d{2}")
 
 
@@ -77,7 +36,7 @@ class VersionEntry:
     """
 
     ver: str
-    rev: str
+    ref: str
     status: str  # "stable" | "prerelease" | "sunsetting"
 
     @property
@@ -101,31 +60,22 @@ def _entry(section: str, raw: object, path: Path) -> VersionEntry:
     """Validate one TOML section into a :class:`VersionEntry`."""
     if not isinstance(raw, dict):
         msg = f"[{section}] must be a table, got {type(raw).__name__}"
-        # ValueError, not TypeError: every schema violation of the
-        # TOML document is one documented, caught-as-one family
-        # (main() maps it to exit 2), mirroring tomllib's
-        # TOMLDecodeError and pydantic's ValidationError.
         raise ValueError(msg)  # noqa: TRY004
     ver = raw.get("ver")
-    rev = raw.get("rev")
+    ref = raw.get("ref")
     if not isinstance(ver, str) or not VERSION_RE.fullmatch(ver):
         msg = f"[{section}] ver must match NN.NN, got {ver!r}"
         raise ValueError(msg)
-    if not isinstance(rev, str) or not rev:
-        msg = f"[{section}] rev must be a non-empty string, got {rev!r}"
+    if not isinstance(ref, str) or not ref:
+        msg = f"[{section}] rev must be a non-empty string, got {ref!r}"
         raise ValueError(msg)
     return VersionEntry(
-        ver=ver, rev=rev, status="stable" if section == "stable" else section
+        ver=ver, ref=ref, status="stable" if section == "stable" else section
     )
 
 
 def load_versions(path: Path) -> VersionSet:
-    """Parse and validate ``platform-versions.toml``.
-
-    Raises :class:`ValueError` with a section-context message on any
-    schema violation (missing ``[stable]``, malformed ver, duplicate
-    ver across sections).
-    """
+    """Parse and validate ``platform-versions.toml``"""
     with path.open("rb") as fh:
         data = tomllib.load(fh)
 
@@ -157,7 +107,7 @@ def page_id(rel: Path) -> str:
 
     ``.md`` is stripped and a trailing ``index`` component is folded
     away: ``getting-started/index.md`` is page-id ``getting-started``
-    because zensical serves it at ``/getting-started/`` -- ids must
+    because zensical serves it at ``/getting-started/``. IDs must
     match the URLs the switcher concatenates (``<prefix><page-id>/``,
     also in version-switcher-fallback.js).
     """
@@ -171,8 +121,7 @@ def scan_page_ids(tree: Path, *, exclude_snapshots: bool = False) -> set[str]:
     """All page-ids below *tree* (URL-shaped, see :func:`page_id`).
 
     With ``exclude_snapshots`` top-level snapshot dirs (``tree/26.05/``)
-    are skipped -- that is how the LOCAL tree is scanned, so snapshots
-    never appear as ``26.05/...`` page-ids of the stable version.
+    are skipped.
     """
     ids: set[str] = set()
     for page in tree.rglob("*.md"):
@@ -184,30 +133,23 @@ def scan_page_ids(tree: Path, *, exclude_snapshots: bool = False) -> set[str]:
 
 
 def build_payload(versions: VersionSet, matched: VersionEntry, src_root: Path) -> dict:
-    """Build the master-centric switcher payload.
+    """Build the switcher payload.
 
-    ``matched`` (the entry selected by the VCS seam, see
-    :func:`tools.vcs_backend.matched_entry`) is the MASTER manual: it
-    builds at ``/`` and anchors the payload -- the local ``src/`` tree
-    IS its inventory. Every OTHER declared entry -- including a
-    non-matched ``[stable]`` -- is a snapshot at ``/<ver>/`` whose
+    ``matched`` is the primary manual as served from '/'
+    Every other declared entry is a snapshot at ``/<ver>/`` whose
     inventory is scanned from ``src/<ver>/``.
 
-    Shape (all keys deterministically sorted, see the module
-    docstring)::
+    Shape:
 
         {"master": matched.ver,
          "versions": {ver: {"label", "status", "index"}},
          "pages": {page_id: [carrier vers without the master]}}
 
     Missing snapshots of declared versions and orphan snapshot dirs
-    of undeclared versions are warned about, never fatal -- the
-    payload is still complete enough to build with (empty carrier
-    lists), and ``make checkout-versioned-docs`` is the fix for both.
-    Snapshot pages WITHOUT a master equivalent trigger the
+    of undeclared versions are warned about.
+    Snapshot pages without an equivalent in the primary branch, trigger the
     ``snapshot-extra-pages`` warning and appear nowhere in the
-    payload: switching is only ever offered for pages the master
-    manual verifiably carries.
+    payload.
     """
     entries = versions.entries()
     carrier_order = [entry.ver for entry in entries]
@@ -260,7 +202,7 @@ def build_payload(versions: VersionSet, matched: VersionEntry, src_root: Path) -
 
     # Keys only for master pages with >= 1 snapshot carrier; carrier
     # lists in canonical entry order (stable, prereleases,
-    # sunsettings) WITHOUT the master. Insertion in sorted page-id
+    # sunsettings) without the master. Insertion in sorted page-id
     # order keeps the dict key order deterministic.
     pages: dict[str, list[str]] = {}
     for page_id in sorted(master_inventory):
@@ -296,7 +238,7 @@ GENERATED_HEADER = (
 
 
 def render_js(payload: dict) -> str:
-    """Render the payload as the committed ``platform-versions.js``."""
+    """Render the payload as ``platform-versions.js``."""
     body = json.dumps(payload, indent=2, ensure_ascii=False)
     return f"{GENERATED_HEADER}\nwindow.PLATFORM_VERSIONS = {body};\n"
 
@@ -304,9 +246,10 @@ def render_js(payload: dict) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry: ``python -m tools.gen_platform_versions``.
 
-    Exit codes: ``0`` (payload written, or already up to date), ``1``
-    (unreadable src/, or an unresolved matched ref), ``2`` (invalid
-    platform-versions.toml).
+    Exit codes:
+      - ``0`` (payload written, or already up to date)
+      - ``1`` (unreadable src/, or an unresolved matched ref)
+      - ``2`` (invalid platform-versions.toml).
     """
     configure_cli_logging()
     parser = argparse.ArgumentParser(
@@ -322,9 +265,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--matched",
         metavar="REV",
         default=None,
-        help="Rev whose entry IS the manual at '/' (default: the ACTIVE "
-        "bookmark of an hg repo; in git mode GITHUB_REF_NAME, then "
-        "the clone's checked-out branch)",
+        help="Rev whose entry should be located at '/'. Will otherwise be auto-matched.",
     )
     parser.add_argument(
         "--out",

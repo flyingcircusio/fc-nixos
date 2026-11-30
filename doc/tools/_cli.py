@@ -1,24 +1,3 @@
-"""Shared CLI plumbing for the docs pipeline tools.
-
-The six CLI modules (:mod:`tools.checkout_versioned_docs`,
-:mod:`tools.gen_platform_versions`,
-:mod:`tools.gen_changes_index`, :mod:`tools.gen_components_index`,
-:mod:`tools.release_notes`, :mod:`tools.scaffold_page`) share the
-same argparse defaults and the same stderr logging contract:
-
-* :data:`DOC_ROOT` / :data:`REPO_ROOT` -- doc/-relative path
-  constants, resolved from THIS module (never the cwd), so every tool
-  works from any directory (the Makefile runs them from doc/);
-
-* :func:`configure_cli_logging` -- ONE structlog configuration
-  (ISO timestamps, log level, ``ConsoleRenderer`` without colors)
-  writing to stderr, resolved at call time: ``make`` surfaces a
-  failing prerequisite's stderr verbatim while stdout stays clean
-  for tool output (``--dry-run`` pages, zensical build input), and
-  pytest's capsys captures it (capture_logs around ``main()`` does
-  NOT work: the reconfiguration clobbers it).
-"""
-
 from __future__ import annotations
 
 import sys

@@ -1,33 +1,3 @@
-"""Scaffold and remove component pages in ``doc/``.
-
-Two modes over the SAME two artifacts -- the markdown page under
-``src/components/`` and the hand-maintained explicit navigation in
-``zensical.toml``:
-
-* GENERATE (:func:`scaffold`): create ``src/components/<name>.md`` as
-  a house-convention stub (H1 with the ``{ #nixos-<name> }`` anchor,
-  TODO intro, ``nix`` fence with the role option, ``sudo fc-manage
-  switch`` hint) and insert the nav entry alphabetically into the
-  chosen ``Components`` group.
-
-* REMOVE (:func:`remove_page`): replace a component page with a generic
-  tombstone (H1 + anchor stay verbatim, warning admonition, generic
-  switcher hint) and mark the nav label ``<Label> (removed)`` in
-  place -- position and sorting untouched. The page file STAYS (no
-  frontmatter, no ``search: exclude``): the payload scan of
-  :mod:`tools.gen_platform_versions` is file-existence based, so the
-  version switcher keeps offering the snapshots' real documentation
-  for the tombstoned page.
-
-The nav edit is TEXTUAL TOML SURGERY on line level -- never a tomllib
-roundtrip, which would destroy the file's formatting and comments.
-The parser below understands exactly the two line shapes the
-Components section uses: plain entry lines and the compressed group
-ending ``{ "Last" = "..." } ] },``; anything else inside the section
-fails loudly instead of guessing. Every rewritten file is verified by
-parsing it with tomllib before it is written back.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -102,7 +72,7 @@ TOMBSTONE_TEMPLATE = """\
 """
 
 
-class ScaffoldError(Exception):
+class PageManagementError(Exception):
     """Any generate/remove input problem (unknown group, existing page,
     missing nav entry, ...). :func:`main` maps it to exit code 1."""
 
@@ -121,7 +91,7 @@ class NavEntry:
 def parse_nav_groups(lines: list[str]) -> dict[str, list[NavEntry]]:
     """Ordered ``group name -> entries`` of the Components section.
 
-    Raises :class:`ScaffoldError` when the section is missing or a
+    Raises :class:`PageManagementError` when the section is missing or a
     line inside it matches no known shape -- the textual surgery only
     ever runs on layouts it fully understands.
     """
@@ -134,7 +104,7 @@ def parse_nav_groups(lines: list[str]) -> dict[str, list[NavEntry]]:
             f'no {{ "{NAV_SECTION}" = [ section found in {NAV_NAME} -- '
             "component pages are navigated through it"
         )
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     section_indent = len(lines[section_start]) - len(lines[section_start].lstrip())
 
     groups: dict[str, list[NavEntry]] = {}
@@ -174,7 +144,7 @@ def parse_nav_groups(lines: list[str]) -> dict[str, list[NavEntry]]:
             f"section: {line.strip()!r} -- the scaffold tool only "
             "edits layouts it fully understands"
         )
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     return groups
 
 
@@ -185,7 +155,7 @@ def read_nav(doc_root: Path) -> list[str]:
         text = path.read_text()
     except OSError as exc:
         msg = f"cannot read {path}: {exc}"
-        raise ScaffoldError(msg) from exc
+        raise PageManagementError(msg) from exc
     return text.splitlines()
 
 
@@ -196,7 +166,7 @@ def write_nav(doc_root: Path, lines: list[str]) -> None:
         tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
         msg = f"refusing to write a {NAV_NAME} that no longer parses: {exc}"
-        raise ScaffoldError(msg) from exc
+        raise PageManagementError(msg) from exc
     (doc_root / NAV_NAME).write_text(text)
 
 
@@ -212,7 +182,7 @@ def insert_nav_entry(lines: list[str], name: str, title: str, group: str) -> Non
     if group not in groups:
         known = ", ".join(groups)
         msg = f"unknown {NAV_SECTION} nav group {group!r} -- available groups: {known}"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     page_rel = f"components/{name}.md"
     for entries in groups.values():
         clash = next((e for e in entries if e.page == page_rel), None)
@@ -222,7 +192,7 @@ def insert_nav_entry(lines: list[str], name: str, title: str, group: str) -> Non
                 f"(label {clash.label!r}) -- remove it or pick another "
                 "name"
             )
-            raise ScaffoldError(msg)
+            raise PageManagementError(msg)
 
     entries = groups[group]
     if not entries:
@@ -230,7 +200,7 @@ def insert_nav_entry(lines: list[str], name: str, title: str, group: str) -> Non
             f"group {group!r} has no entries -- its indentation is "
             "unknown; add the first entry by hand"
         )
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     indent = entries[0].indent
 
     position = next(
@@ -268,7 +238,7 @@ def insert_nav_entry(lines: list[str], name: str, title: str, group: str) -> Non
                     f"group {group!r} neither ends compressed nor with "
                     "a close line -- unsupported layout"
                 )
-                raise ScaffoldError(msg)
+                raise PageManagementError(msg)
             lines.insert(close, new_line)
 
 
@@ -294,10 +264,10 @@ def mark_nav_removed(lines: list[str], name: str) -> str:
             f"of {NAV_NAME} -- removal keeps the page navigated; add "
             "the entry first"
         )
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     if entry.label.endswith(" (removed)"):
         msg = f"nav label {entry.label!r} carries the marker already"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     old_pair = f'{{ "{entry.label}" = "{page_rel}" }}'
     new_pair = f'{{ "{entry.label} (removed)" = "{page_rel}" }}'
     lines[entry.lineno] = lines[entry.lineno].replace(old_pair, new_pair, 1)
@@ -310,10 +280,10 @@ def h1_of(page: Path) -> str:
         if line.startswith("# "):
             return line
     msg = f"no H1 heading found in {page}"
-    raise ScaffoldError(msg)
+    raise PageManagementError(msg)
 
 
-def scaffold(
+def manage_page(
     name: str,
     title: str | None,
     group: str,
@@ -323,14 +293,14 @@ def scaffold(
     docstring). Returns the created page path."""
     if not SLUG_RE.fullmatch(name):
         msg = f"invalid component slug {name!r}: must match {SLUG_RE.pattern}"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     resolved_title = title or name.capitalize()
 
     page_rel = COMPONENTS_SUBTREE / f"{name}.md"
     page = doc_root / page_rel
     if page.exists():
         msg = f"page exists already: {page_rel.as_posix()} -- remove or edit it instead"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
 
     lines = read_nav(doc_root)
     insert_nav_entry(lines, name, resolved_title, group)
@@ -338,12 +308,6 @@ def scaffold(
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(STUB_TEMPLATE.format(name=name, title=resolved_title))
     write_nav(doc_root, lines)
-    # Lazy import: tools.gen_components_index imports TOMBSTONE_MARKER
-    # from this module (single source of truth) -- a module-level
-    # import would be circular.
-    from tools.gen_components_index import regenerate
-
-    regenerate(doc_root / "src")
     log.info(
         "page-scaffolded",
         name=name,
@@ -373,15 +337,15 @@ def remove_page(name: str, doc_root: Path = DOC_ROOT) -> Path:
             "fate (tombstone or remove it) by hand first; removal "
             "refuses to leave a stale translation behind"
         )
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     if not page.is_file():
         msg = f"no such component page: {page_rel.as_posix()}"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
 
     text = page.read_text()
     if TOMBSTONE_MARKER in text:
         msg = f"{page_rel.as_posix()} is a tombstone already"
-        raise ScaffoldError(msg)
+        raise PageManagementError(msg)
     h1 = h1_of(page)
 
     lines = read_nav(doc_root)
@@ -389,10 +353,6 @@ def remove_page(name: str, doc_root: Path = DOC_ROOT) -> Path:
 
     page.write_text(TOMBSTONE_TEMPLATE.format(h1=h1, marker=TOMBSTONE_MARKER))
     write_nav(doc_root, lines)
-    # Lazy import (see scaffold()): avoids the module-level cycle.
-    from tools.gen_components_index import regenerate
-
-    regenerate(doc_root / "src")
     log.info("page-removed", name=name, page=page_rel.as_posix(), h1=h1)
     log.info(
         "nav-marked-removed",
@@ -403,7 +363,7 @@ def remove_page(name: str, doc_root: Path = DOC_ROOT) -> Path:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entry: ``python -m tools.scaffold_page <name> [--remove]``.
+    """CLI entry: ``python -m tools.manage_component_page <name> [--remove]``.
 
     Exit codes: ``0`` (page generated or removed), ``1`` (input
     problem, with the reason on stderr), ``2`` (usage error, via
@@ -411,7 +371,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     configure_cli_logging()
     parser = argparse.ArgumentParser(
-        prog="scaffold_page",
+        prog="manage_component_page",
         description=(
             "Generate a component page stub (src/components/<name>.md + "
             "nav entry) or, with --remove, replace a page with a "
@@ -451,14 +411,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.remove:
             remove_page(args.name, doc_root=args.doc_root)
         else:
-            scaffold(
+            manage_page(
                 args.name,
                 title=args.title,
                 group=args.group,
                 doc_root=args.doc_root,
             )
-    except ScaffoldError as exc:
-        log.exception("scaffold-page-failed", name=args.name, error=str(exc))
+    except PageManagementError as exc:
+        log.exception("manage-component-page-failed", name=args.name, error=str(exc))
         return 1
     return 0
 

@@ -1,13 +1,4 @@
-"""MyST ``%`` comment line stripper — build-side Markdown preprocessor.
-
-MyST comments (lines whose stripped form starts with ``%``) are not part of
-Python-Markdown's syntax, so they would render as visible text in the HTML
-output. This preprocessor strips them before parsing.
-
-Fence-aware: content inside fenced code blocks (`` ``` `` and ``~~~``,
-CommonMark semantics) is never touched. Runs at priority 40, above
-every built-in preprocessor except footnotes (50).
-"""
+"""Extend Python-Markdown with a MyST-alike `%` comment mechanism."""
 
 from __future__ import annotations
 
@@ -24,12 +15,7 @@ PRIORITY = 40
 
 
 def strip_comment_lines(lines: list[str]) -> list[str]:
-    """Strip MyST ``%`` comment lines outside fenced code blocks.
-
-    The fence grammar is CommonMark: `` ``` `` / ``~~~``, same fence
-    character and at least the opening length to close, nothing but
-    whitespace after the closing fence.
-    """
+    """Strip MyST ``%`` comment lines outside fenced code blocks."""
     result: list[str] = []
     fence_char: str | None = None
     fence_len = 0

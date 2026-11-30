@@ -20,15 +20,6 @@ def put(root: Path, rel: str, text: str = "# page\n") -> None:
     page.write_text(text)
 
 
-def hg(repo: Path, *args: str) -> str:
-    """Run hg in ``repo``; assert success; return stdout."""
-    proc = subprocess.run(
-        ["hg", *args], cwd=repo, capture_output=True, text=True, check=False
-    )
-    assert proc.returncode == 0, f"hg {args} failed: {proc.stderr}"
-    return proc.stdout
-
-
 def git_env() -> dict[str, str]:
     """Environment with a deterministic git identity."""
     env = dict(os.environ)
@@ -37,6 +28,7 @@ def git_env() -> dict[str, str]:
         GIT_AUTHOR_EMAIL="t@example.invalid",
         GIT_COMMITTER_NAME="t",
         GIT_COMMITTER_EMAIL="t@example.invalid",
+        GIT_CONFIG_GLOBAL="/dev/null"
     )
     return env
 
@@ -47,10 +39,9 @@ def git(repo: Path, *args: str) -> str:
         ["git", "-C", str(repo), *args],
         capture_output=True,
         text=True,
-        check=False,
+        check=True,
         env=git_env(),
     )
-    assert proc.returncode == 0, f"git {args} failed: {proc.stderr}"
     return proc.stdout
 
 
@@ -68,29 +59,29 @@ REPO_ROOT = DOC_ROOT.parent
 TOML_FC = """\
 [stable]
 ver = "26.05"
-rev = "fc-26.05-production"
+ref = "fc-26.05-production"
 
 [[prerelease]]
 ver = "26.11"
-rev = "fc-26.11-dev"
+ref = "fc-26.11-dev"
 
 [[sunsetting]]
 ver = "25.11"
-rev = "fc-25.11-production"
+ref = "fc-25.11-production"
 """
 
 TOML_NEW_DOCS = """\
 [stable]
 ver = "26.05"
-rev = "new-docs-fc-26.05-production"
+ref = "new-docs-fc-26.05-production"
 
 [[prerelease]]
 ver = "26.11"
-rev = "new-docs-master"
+ref = "new-docs-master"
 
 [[sunsetting]]
 ver = "25.11"
-rev = "new-docs-fc-25.11-production"
+ref = "new-docs-fc-25.11-production"
 """
 
 

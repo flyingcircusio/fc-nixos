@@ -8,13 +8,14 @@ placement pipeline's content-fix wiring on a minimal hg fixture.
 """
 
 from __future__ import annotations
+import subprocess
 
 from pathlib import Path
 
 import pytest
 from structlog.testing import capture_logs
 
-from tests.helpers import hg
+from tests.helpers import git
 from tools.checkout_versioned_docs import (
     MANIFEST_NAME,
     STATUS_CLAUSE,
@@ -186,28 +187,35 @@ def wired(tmp_path: Path) -> tuple[Path, Path, Path]:
 
     Both bookmarks sit on the same changeset, whose doc/src/25.11/ tree
     carries a page with the old fetch-era banner and a dead split-era
-    link -- exactly the debt ``snapshot_content_fixes`` exists for.
+    link.
     """
     repo = tmp_path / "repo"
     ns = repo / "doc" / "src" / "25.11"
     ns.mkdir(parents=True)
-    hg(repo, "init")
-    (repo / ".hg" / "hgrc").write_text(
-        "[ui]\nusername = Test <test@example.com>\n"
+    remote_repo = tmp_path / "remote.git"
+    subprocess.run(
+        ["git", "init", "--bare", remote_repo],
+        capture_output=True,
+        text=True,
+        check=True,
     )
+    git(repo, "init")
+    git(repo, "remote", "add", "origin", str(remote_repo))
     (ns / "legacy.md").write_text(OLD_BANNER_PAGE)
-    hg(repo, "addremove")
-    hg(repo, "commit", "-m", "r1: namespaced 25.11 tree")
-    hg(repo, "bookmark", "-r", "0", "fc-25.11-production")
-    hg(repo, "bookmark", "-r", "0", "fc-26.05-production")
-    hg(repo, "up", "fc-26.05-production")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "namespaced 25.11 tree")
+    git(repo, "branch", "fc-25.11-production")
+    git(repo, "branch", "fc-26.05-production")
+    git(repo, "checkout", "fc-26.05-production")
+    git(repo, "push", "origin", "fc-25.11-production")
+    git(repo, "push", "origin", "fc-26.05-production")
 
     src = tmp_path / "doc" / "src"
     src.mkdir(parents=True)
     versions = tmp_path / "doc" / "platform-versions.toml"
     versions.write_text(
-        '[stable]\nver = "26.05"\nrev = "fc-26.05-production"\n'
-        '\n[[sunsetting]]\nver = "25.11"\nrev = "fc-25.11-production"\n'
+        '[stable]\nver = "26.05"\nref = "fc-26.05-production"\n'
+        '\n[[sunsetting]]\nver = "25.11"\nref = "fc-25.11-production"\n'
     )
     return repo, src, versions
 

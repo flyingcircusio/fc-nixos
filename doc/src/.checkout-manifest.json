@@ -1,0 +1,11 @@
+{
+  "tool_sha256": "ccbd20b5b2356993f45c9082a6101ecb9aaf7a0647791b6e52dce4bded580264",
+  "versions": {
+    "25.11": {
+      "ref": "ea46bfb75ba45af98af28bca4ebb349e8ecadfcb"
+    },
+    "26.05": {
+      "ref": "2f15047b9cd5e765ab4a0b9038d238a736c9a135"
+    }
+  }
+}
