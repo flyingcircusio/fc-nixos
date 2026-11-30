@@ -8,10 +8,10 @@
     "url": "https://gitlab.flyingcircus.io/flyingcircus/nixos-mailserver.git/"
   },
   "nixpkgs": {
-    "hash": "sha256-o2aUmuknjY6yDAfMThdu3RPb2Vxs5WqalX0+H8x5bgE=",
+    "hash": "sha256-g3y/8xdb9KhdWCZCRBQZrovLHK7+CcRai7qRoaIVIx0=",
     "owner": "flyingcircusio",
     "repo": "nixpkgs",
-    "rev": "0dd7422e11f110afadb90bd96219b3b1b7cd859b"
+    "rev": "a292492be66122c207101b7756d541ea6b79ce3d"
   },
   "poetry2nix": {
     "hash": "sha256-nzgO/ZCSBzWjbMkYDxG+yl9Z2eGbCgQu06Oku3ir5D4=",
