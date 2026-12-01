@@ -341,7 +341,7 @@ in
         flyingcircus.agent.maintenance = lib.mkIf cfg.skvaider-inference.enable {
           skvaider-model-drain = {
             enter = "${lib.getExe' pkgs.fc.skvaider "skvaider-maintenance"} enter --url ${skvaiderMaintenanceUrl} --wait ${toString config.flyingcircus.agent.maintenancePreparationSeconds}";
-            leave = "${lib.getExe' pkgs.fc.skvaider "skvaider-maintenance"} leave --url ${skvaiderMaintenanceUrl}";
+            leave = "${lib.getExe' pkgs.fc.skvaider "skvaider-maintenance"} exit --url ${skvaiderMaintenanceUrl}";
           };
         };
       }
