@@ -495,8 +495,9 @@ import ./make-test-python.nix (
           assert " MiB used - " in result, result
           assert " MiB expected" in result, result
 
-          result = show(host1, "fc-qemu report-supported-cpu-models")
+          result = show(host1, "fc-qemu report-host-to-directory")
           assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
+          assert "I supported-vm-feature-flags" in result, result
 
           result = show(host1, "fc-qemu-scrub")
           assert "I simplevm              running-ensure                 generation=0" in result, result
