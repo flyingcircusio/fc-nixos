@@ -1052,6 +1052,15 @@ in
             )
         ));
 
+      # Nixpkgs scripted networking expects that netdev units are created as soon as the 'physical' device is plugged
+      # in the device. We don't satisfy this expection in the VM bootstrap process and maybe also at other points.
+      # In the VM boostrap, eth{fe,srv}-netdev.service do not exist yet and are created only on the first
+      # fc-agent.service run. As network.target has `RefuseManualStart = true` by default, s-t-c doesn't start it
+      # explictly and eth{fe,srv}-netdev.service are never started.
+      # Setting `RefuseManualStart = false` (which is the default for targets, but not network.target, as it is predefined
+      # in systemd) leads to s-t-c starting it explicitly.
+      systemd.targets."network".unitConfig.RefuseManualStart = false;
+
       flyingcircus.services.sensu-client.checks = lib.optionalAttrs (!isNull fclib.underlay) {
         uplink_redundancy = {
           notification = "Host has redundant switch connectivity";
