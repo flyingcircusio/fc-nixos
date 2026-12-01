@@ -267,7 +267,7 @@ Read the section for monolithic deployments in the [migration notes](https://gra
 - The mailserver role now stores the sieve scripts inside the users mail directory instead of in `/var/sieve`. The migration happens automatically after update.
 - The sieve listener of the mailserver role now listens with TLS only instead of plain text with STARTTLS.
   STARTTLS may be re-enabled at your own security risk with `mailserver.listeners.manageSieve.ssl`.
-- The ACME module now uses `lego` 5. The migration appens automatically. Custom options passed to `security.acme.<...>.extraLegoFlags`, `security.acme.<...>.extraLegoRunFlags` and `security.acme.<...>.extraLegoRenewFlags` need to be updated to `lego` 5 CLI. See the [upstream migration guide](https://go-acme.github.io/lego/migration/cli/index.html) for more information. 
+- The ACME module now uses `lego` 5. The migration appens automatically. Custom options passed to `security.acme.<...>.extraLegoFlags`, `security.acme.<...>.extraLegoRunFlags` and `security.acme.<...>.extraLegoRenewFlags` need to be updated to `lego` 5 CLI. See the [upstream migration guide](https://go-acme.github.io/lego/migration/cli/index.html) for more information.
 
 ## Known issues
 
