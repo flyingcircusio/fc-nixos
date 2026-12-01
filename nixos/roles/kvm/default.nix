@@ -443,13 +443,13 @@ in
       };
     };
 
-    systemd.services.fc-qemu-report-cpus = {
+    systemd.services.fc-qemu-report-host-to-directory = {
       description = "Report supported Qemu CPU models to the directory.";
 
       wantedBy = [ "multi-user.target" ];
 
       script = ''
-        ${cfg.package}/bin/fc-qemu report-supported-cpu-models
+        ${cfg.package}/bin/fc-qemu report-host-to-directory
       '';
 
       serviceConfig = {
