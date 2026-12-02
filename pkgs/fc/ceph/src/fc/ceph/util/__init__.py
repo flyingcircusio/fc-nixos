@@ -191,7 +191,6 @@ RUNNER_ALIASES = {
     "ceph_authtool": "ceph-authtool",
     "mkfs_ext4": "mkfs.ext4",
     "mkfs_xfs": "mkfs.xfs",
-    "rbd_locktool": "rbd-locktool",
     "radosgw_admin": "radosgw-admin",
 }
 
