@@ -1,3 +1,4 @@
+import socket
 import subprocess
 import time
 import json
@@ -34,15 +35,13 @@ CEPH_HEALTH_NOUP_DATA = json.loads("""
 
 
 @pytest.fixture
-def nosleep(monkeypatch):
-    monkeypatch.setattr(time, "sleep", lambda x: None)
+def myhostname(monkeypatch):
+    monkeypatch.setattr(socket, "gethostname", lambda: "myhostname")
 
 
 @pytest.fixture
-def locktoolcalls(monkeypatch):
-    locktoolcalls = mock.Mock()
-    monkeypatch.setattr("fc.ceph.util.run.rbd_locktool", locktoolcalls)
-    return locktoolcalls
+def nosleep(monkeypatch):
+    monkeypatch.setattr(time, "sleep", lambda x: None)
 
 
 @pytest.fixture
@@ -50,6 +49,13 @@ def rbdcalls(monkeypatch):
     rbdcalls = mock.Mock()
     monkeypatch.setattr("fc.ceph.util.run.rbd", rbdcalls)
     return rbdcalls
+
+
+@pytest.fixture
+def rbdjsoncalls(monkeypatch):
+    rbdjsoncalls = mock.Mock()
+    monkeypatch.setattr("fc.ceph.util.run.json.rbd", rbdjsoncalls)
+    return rbdjsoncalls
 
 
 @pytest.fixture
@@ -70,34 +76,41 @@ def ceph_calls(monkeypatch):
 def test_successful_maintenance_cycle(
     ceph_json_calls,
     ceph_calls,
-    locktoolcalls,
+    rbdcalls,
+    rbdjsoncalls,
     maintenance_manager,
+    myhostname,
     nosleep,
     monkeypatch,
 ):
     monkeypatch.setattr("fc.ceph.maintenance.noup_workaround.run", lambda: 0)
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
+        # rbd --format json lock list rbd/.maintenance
+        [],
+        # leave
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "myhostname", "locker": "client.12345"}],
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd lock add rbd/.maintenance myhostname
         "",
         # leave
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-q", "-u", "rbd/.maintenance",
+        # rbd lock remove rbd/.maintenance myhostname client.12345
         "",
     ]
+
     ceph_json_calls.side_effect = [
         {"status": "HEALTH_OK"},
         # osd tree
         {
             "nodes": [
-                {"name": "localhost", "type": "host", "children": [14]},
+                {"name": "myhostname", "type": "host", "children": [14]},
                 {
-                    "name": "localhost-ssd",
+                    "name": "myhostname-ssd",
                     "type": "host",
                     "children": [27, 13],
                 },
@@ -106,9 +119,9 @@ def test_successful_maintenance_cycle(
         # osd tree
         {
             "nodes": [
-                {"name": "localhost", "type": "host", "children": [14]},
+                {"name": "myhostname", "type": "host", "children": [14]},
                 {
-                    "name": "localhost-ssd",
+                    "name": "myhostname-ssd",
                     "type": "host",
                     "children": [27, 13],
                 },
@@ -125,7 +138,8 @@ def test_successful_maintenance_cycle(
 
     assert ceph_json_calls.call_count == 4
     assert ceph_calls.call_count == 5
-    assert locktoolcalls.call_count == 4
+    assert rbdjsoncalls.call_count == 2
+    assert rbdcalls.call_count == 2
 
     ceph_calls.assert_has_calls(
         [
@@ -139,21 +153,28 @@ def test_successful_maintenance_cycle(
 
 
 def test_maintenance_enter_lock_timeout_causes_leave(
-    rbdcalls, ceph_calls, ceph_json_calls, locktoolcalls, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_calls,
+    ceph_json_calls,
+    maintenance_manager,
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
-        subprocess.TimeoutExpired("rbd-locktool -l rbd/.maintenance", 30),
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "notmyhostname", "locker": "client.12345"}],
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "notmyhostname", "locker": "client.12345"}],
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd lock add rbd/.maintenance hostname
+        subprocess.TimeoutExpired("rbd lock add rbd/.maintenance hostname", 30),
         # leave
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-q", "-u", "rbd/.maintenance",
-        "",
+        # noop, lock not held
     ]
 
     ceph_json_calls.side_effect = [
@@ -166,30 +187,42 @@ def test_maintenance_enter_lock_timeout_causes_leave(
     with pytest.raises(SystemExit, match="75"):
         maintenance_task.enter()
 
-    locktoolcalls.assert_has_calls(
+    rbdjsoncalls.assert_has_calls(
         [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-l", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-u", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
         ]
+    )
+    rbdcalls.assert_has_calls(
+        [mock.call("lock", "add", "rbd/.maintenance", "myhostname", timeout=30)]
     )
 
 
 def test_lockimage_created_on_enter(
-    locktoolcalls, ceph_calls, rbdcalls, ceph_json_calls, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_calls,
+    ceph_json_calls,
+    maintenance_manager,
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
     # Image gets created on `enter` path
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        subprocess.CalledProcessError(1, "-q -i rbd/.maintenance"),
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
+        # rbd --format json lock list rbd/.maintenance
+        subprocess.CalledProcessError(1, "lock list rbd/.maintenance")
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd create --size 1 rbd/.maintenance
+        "",
+        # rbd lock add rbd/.maintenance myhostname
         "",
     ]
     rbdcalls.return_value = ""
+
     ceph_json_calls.side_effect = [
         {"status": "HEALTH_OK"},
         # osd tree
@@ -198,22 +231,40 @@ def test_lockimage_created_on_enter(
 
     maintenance_task.enter()
 
+    rbdjsoncalls.assert_has_calls(
+        [mock.call("lock", "list", "rbd/.maintenance", timeout=30)]
+    )
     rbdcalls.assert_has_calls(
-        [mock.call("create", "--size", "1", "rbd/.maintenance")]
+        [
+            mock.call("create", "--size", "1", "rbd/.maintenance"),
+            mock.call(
+                "lock", "add", "rbd/.maintenance", "myhostname", timeout=30
+            ),
+        ]
     )
 
 
 def test_lockimage_created_on_leave(
-    locktoolcalls, ceph_calls, rbdcalls, ceph_json_calls, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_calls,
+    ceph_json_calls,
+    maintenance_manager,
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
     # Image gets created on `enter` path
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        subprocess.CalledProcessError(1, "-q -i rbd/.maintenance"),
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
+        # rbd --format json lock list rbd/.maintenance
+        subprocess.CalledProcessError(1, "lock list rbd/.maintenance")
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd create --size 1 rbd/.maintenance
+        "",
+        # rbd lock add rbd/.maintenance myhostname
         "",
     ]
     rbdcalls.return_value = ""
@@ -231,60 +282,75 @@ def test_lockimage_created_on_leave(
     )
 
 
-def test_tempfail_when_another_lockholder(locktoolcalls, maintenance_manager):
+def test_tempfail_when_another_lockholder(
+    rbdcalls, rbdjsoncalls, myhostname, maintenance_manager
+):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
-        subprocess.CalledProcessError(1, "-l rbd/.maintenance"),
-        # leave
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-q", "-u", "rbd/.maintenance",
-        "",
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "notmyhostname", "locker": "client.12345"}],
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd lock add rbd/.maintenance hostname
+        subprocess.CalledProcessError(1, "lock add rbd/.maintenance hostname"),
     ]
 
     with pytest.raises(SystemExit, match="75"):
         maintenance_task.enter()
 
-    assert locktoolcalls.call_count == 2
-    locktoolcalls.assert_has_calls(
+    assert rbdcalls.call_count == 1
+    assert rbdjsoncalls.call_count == 1
+
+    rbdjsoncalls.assert_has_calls(
         [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-l", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
         ]
+    )
+    rbdcalls.assert_has_calls(
+        [mock.call("lock", "add", "rbd/.maintenance", "myhostname", timeout=30)]
     )
 
 
 def test_postpone_and_leave_when_unclean(
-    locktoolcalls, ceph_calls, ceph_json_calls, maintenance_manager, monkeypatch
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_calls,
+    ceph_json_calls,
+    maintenance_manager,
+    monkeypatch,
 ):
     monkeypatch.setattr("fc.ceph.maintenance.noup_workaround.run", lambda: 0)
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
+        # rbd --format json lock list rbd/.maintenance
+        [],
+        # leave
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "myhostname", "locker": "client.12345"}],
+    ]
+    rbdcalls.side_effect = [
+        # enter
+        # rbd lock add rbd/.maintenance myhostname
         "",
         # leave
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-q", "-u", "rbd/.maintenance",
+        # rbd lock remove rbd/.maintenance myhostname client.12345
         "",
     ]
+
     ceph_json_calls.side_effect = [
         {"status": "HEALTH_ERR"},
         # osd tree
         {
             "nodes": [
-                {"name": "localhost", "type": "host", "children": [14]},
+                {"name": "myhostname", "type": "host", "children": [14]},
                 {
-                    "name": "localhost-ssd",
+                    "name": "myhostname-ssd",
                     "type": "host",
                     "children": [27, 13],
                 },
@@ -298,14 +364,20 @@ def test_postpone_and_leave_when_unclean(
         maintenance_task.enter()
 
     assert ceph_json_calls.call_count == 3
-    locktoolcalls.assert_has_calls(
+    rbdjsoncalls.assert_has_calls(
         [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-l", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-u", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
         ]
     )
+    # fmt: off
+    rbdcalls.assert_has_calls(
+        [
+            mock.call("lock", "add", "rbd/.maintenance", "myhostname", timeout=30),
+            mock.call("lock", "remove", "rbd/.maintenance", "myhostname", "client.12345", timeout=30),
+        ]
+    )
+    # fmt: on
     ceph_calls.assert_has_calls(
         [
             # particularly important to ensure the health warnings can clear up for the next attempt
@@ -317,20 +389,28 @@ def test_postpone_and_leave_when_unclean(
 
 
 def test_leave_unlock_timeout_retries(
-    locktoolcalls, ceph_json_calls, ceph_calls, nosleep, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_json_calls,
+    ceph_calls,
+    nosleep,
+    maintenance_manager,
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = 4 * [
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
-        subprocess.TimeoutExpired("rbd-locktool -l rbd/.maintenance", 30),
+    rbdjsoncalls.side_effect = 5 * [
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "myhostname", "locker": "client.12345"}]
+    ]
+    rbdcalls.side_effect = 4 * [
+        # rbd lock remove rbd/.maintenance myhostname client.12345 (timeout=30)
+        subprocess.TimeoutExpired(
+            "rbd lock remove rbd/.maintenance myhostname client.12345", 30
+        ),
     ] + [
-        # "-q", "-i", "rbd/.maintenance"
-        "",
         # successful unlock
-        "",
+        ""
     ]
 
     ceph_json_calls.side_effect = [
@@ -342,25 +422,36 @@ def test_leave_unlock_timeout_retries(
 
     maintenance_task.leave()
 
-    locktoolcalls.assert_has_calls(
+    rbdjsoncalls.assert_has_calls(
+        5 * [mock.call("lock", "list", "rbd/.maintenance", timeout=30)]
+    )
+    # fmt: off
+    rbdcalls.assert_has_calls(
         5
         * [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-u", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "remove", "rbd/.maintenance", "myhostname", "client.12345", timeout=30)
         ]
     )
+    # fmt: on
 
-    assert locktoolcalls.call_count == 10
+    assert rbdjsoncalls.call_count == 5
+    assert rbdcalls.call_count == 5
 
 
 def test_leave_filter_noup_exception_stay_locked(
-    locktoolcalls, ceph_calls, ceph_json_calls, nosleep, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    ceph_calls,
+    ceph_json_calls,
+    nosleep,
+    maintenance_manager,
 ):
     """If an exception during `filter_noup_osds` appears, the maintenance image
     stays locked and the exception bubbles up."""
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = []
+    rbdcalls.side_effect = []
+    rbdjsoncalls.side_effect = []
 
     ceph_json_calls.side_effect = [
         # osd tree
@@ -372,19 +463,30 @@ def test_leave_filter_noup_exception_stay_locked(
     with pytest.raises(CalledProcessError):
         maintenance_task.leave()
 
-    assert locktoolcalls.call_count == 0
+    assert rbdcalls.call_count == 0
+    assert rbdjsoncalls.call_count == 0
 
 
 def test_leave_unlock_timeout_retries_exceeded(
-    locktoolcalls, ceph_calls, ceph_json_calls, nosleep, maintenance_manager
+    rbdcalls,
+    rbdjsoncalls,
+    myhostname,
+    ceph_calls,
+    ceph_json_calls,
+    nosleep,
+    maintenance_manager,
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = 5 * [
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-l", "rbd/.maintenance", timeout=self.LOCKTOOL_TIMEOUT_SECS
-        subprocess.TimeoutExpired("rbd-locktool -l rbd/.maintenance", 30),
+    rbdjsoncalls.side_effect = 5 * [
+        # rbd --format json lock list rbd/.maintenance
+        [{"id": "myhostname", "locker": "client.12345"}]
+    ]
+    rbdcalls.side_effect = 5 * [
+        # rbd lock remove rbd/.maintenance myhostname client.12345 (timeout=30)
+        subprocess.TimeoutExpired(
+            "rbd lock remove rbd/.maintenance myhostname client.12345", 30
+        ),
     ]
 
     ceph_json_calls.side_effect = [
@@ -397,32 +499,40 @@ def test_leave_unlock_timeout_retries_exceeded(
     with pytest.raises(subprocess.TimeoutExpired):
         maintenance_task.leave()
 
-    locktoolcalls.assert_has_calls(
+    rbdjsoncalls.assert_has_calls(
+        5 * [mock.call("lock", "list", "rbd/.maintenance", timeout=30)]
+    )
+    # fmt: off
+    rbdcalls.assert_has_calls(
         5
         * [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-u", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "remove", "rbd/.maintenance", "myhostname", "client.12345", timeout=30)
         ]
     )
-    assert locktoolcalls.call_count == 10
+    # fmt: on
+
+    assert rbdjsoncalls.call_count == 5
+    assert rbdcalls.call_count == 5
 
 
 def test_lockimage_check_timeout(
-    locktoolcalls, ceph_calls, ceph_json_calls, maintenance_manager
+    rbdcalls, rbdjsoncalls, ceph_calls, ceph_json_calls, maintenance_manager
 ):
     maintenance_task = maintenance_manager.MaintenanceTasks()
 
-    locktoolcalls.side_effect = [
+    rbdjsoncalls.side_effect = [
         # enter
-        # "-q", "-i", "rbd/.maintenance"
-        subprocess.TimeoutExpired("rbd-locktool -l rbd/.maintenance", 30),
-        # for simplicity, assume that unlock attempts do not time-out
+        # rbd --format json lock list rbd/.maintenance
+        subprocess.TimeoutExpired(
+            "rbd --format json lock list rbd/.maintenance", 30
+        ),
+        # for simplicity, assure that unlock attempts do not time out
         # leave
-        # "-q", "-i", "rbd/.maintenance"
-        "",
-        # "-q", "-u", "rbd/.maintenance",
-        "",
+        [],
     ]
+    # assume that the image is not already locked when unlocking, so
+    # we skip calling rbd.
+    rbdcalls.side_effect = []
 
     ceph_json_calls.side_effect = [
         # osd tree
@@ -434,15 +544,15 @@ def test_lockimage_check_timeout(
     with pytest.raises(SystemExit, match="75"):
         maintenance_task.enter()
 
-    locktoolcalls.assert_has_calls(
+    rbdjsoncalls.assert_has_calls(
         [
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-i", "rbd/.maintenance", timeout=30),
-            mock.call("-q", "-u", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
+            mock.call("lock", "list", "rbd/.maintenance", timeout=30),
         ]
     )
 
-    assert locktoolcalls.call_count == 3
+    assert rbdjsoncalls.call_count == 2
+    assert rbdcalls.call_count == 0
 
 
 def test_check_cluster_maintenance(maintenance_manager):
