@@ -80,14 +80,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-158.0.8127.88",
+    "name": "chromedriver-unwrapped-158.0.8127.107",
     "pname": "chromedriver-unwrapped",
-    "version": "158.0.8127.88"
+    "version": "158.0.8127.107"
   },
   "chromium": {
-    "name": "chromium-158.0.8127.88",
+    "name": "chromium-158.0.8127.107",
     "pname": "chromium",
-    "version": "158.0.8127.88"
+    "version": "158.0.8127.107"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.9",
@@ -221,9 +221,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-161.0",
+    "name": "firefox-161.0.1",
     "pname": "firefox",
-    "version": "161.0"
+    "version": "161.0.1"
   },
   "gcc": {
     "name": "gcc-wrapper-16.2.0",
@@ -306,9 +306,9 @@
     "version": "1.27.4"
   },
   "grafana": {
-    "name": "grafana-13.3.1",
+    "name": "grafana-13.3.2",
     "pname": "grafana",
-    "version": "13.3.1"
+    "version": "13.3.2"
   },
   "grub2": {
     "name": "grub-2.14",
@@ -316,9 +316,9 @@
     "version": "2.14"
   },
   "haproxy": {
-    "name": "haproxy-3.4.8",
+    "name": "haproxy-3.4.9",
     "pname": "haproxy",
-    "version": "3.4.8"
+    "version": "3.4.9"
   },
   "imagemagick": {
     "name": "imagemagick-7.1.2-36",
@@ -525,9 +525,9 @@
     "version": "3.3.5"
   },
   "mastodon": {
-    "name": "mastodon-4.7.6",
+    "name": "mastodon-4.7.7",
     "pname": "mastodon",
-    "version": "4.7.6"
+    "version": "4.7.7"
   },
   "matomo": {
     "name": "matomo-5.14.2",
@@ -667,9 +667,9 @@
     "version": "3.5.9"
   },
   "openssl_4_1": {
-    "name": "openssl-4.1.0",
+    "name": "openssl-4.1.1",
     "pname": "openssl",
-    "version": "4.1.0"
+    "version": "4.1.1"
   },
   "openvpn": {
     "name": "openvpn-2.6.23",
