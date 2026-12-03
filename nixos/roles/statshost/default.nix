@@ -490,6 +490,16 @@ in
             provisioning = grafanaProvisioningPath;
           };
 
+          log = {
+            # Grafana 13.3.x warns once per minute when the in-process search
+            # manifest watcher lists no app manifests, which is the normal
+            # state without app plugins. This is upstream issue
+            # grafana/grafana#137058, fixed by grafana/grafana#137059 in 13.4.
+            # Suppress this logger's warnings, but keep its errors. Drop this
+            # filter once we run Grafana 13.4 or later.
+            filters = "search-manifest-watcher:error";
+          };
+
           server = {
             http_port = 3001;
             http_addr = "127.0.0.1";
