@@ -1,3 +1,13 @@
+# Release 2026_052
+
+## NixOS XX.XX platform
+
+- kvm_host: switch VM locking from rbd advisory locks to per-VM sidecar rados locks and enable `exclusive-lock` on VM disks (PL-134255)
+
+- ceph: remove Nautilus release, make Pacific release new default
+
+
+
 # Release 2026_050
 
 ## NixOS XX.XX platform
