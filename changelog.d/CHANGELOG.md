@@ -1,3 +1,32 @@
+# Release 2026_051
+
+## Impact
+
+-
+
+
+## NixOS XX.XX platform
+
+- Adjust where the statshost role fetches relay information from for cross-rg relays (FC-56679)
+
+- The `fc-manage switch` command can now be used without connection to hydra.flyingcircus.io as long as the NixOS channel
+  doesn't get updated. (PL-133327)
+
+  This strengthens operational abilities on VMs during maintenance of our Hydra (the CI server backing up the NixOS platform).
+
+- improve customer-facing documentation for the webproxy role (FC-41406)
+
+- kvm_host: switch VM locking from rbd advisory locks to per-VM sidecar rados locks and enable `exclusive-lock` on VM disks (PL-134255)
+
+- Add solr 9 and 10. (PL-133351)
+
+- `fc-luks keystore rekey` and `fc-luks volume unlock` with `--parallel`:
+  render the progress bar on the same console the messages are printed to, so
+  volume names, `cryptsetup` call echoes and errors no longer interleave into
+  the progress bar rows (PL-135511)
+
+
+
 # Release 2026_048
 
 ## NixOS XX.XX platform
