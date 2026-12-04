@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.65",
+    "name": "linux-6.18.66",
     "pname": "linux",
-    "version": "6.18.65"
+    "version": "6.18.66"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.65",
+    "name": "linux-6.18.66",
     "pname": "linux",
-    "version": "6.18.65"
+    "version": "6.18.66"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.65",
+    "name": "linux-6.18.66",
     "pname": "linux",
-    "version": "6.18.65"
+    "version": "6.18.66"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -677,9 +677,9 @@
     "version": "1.1.1w"
   },
   "openssl_3_5": {
-    "name": "openssl-3.5.9",
+    "name": "openssl-3.5.10",
     "pname": "openssl",
-    "version": "3.5.9"
+    "version": "3.5.10"
   },
   "openssl_3_6": {
     "name": "openssl-3.6.5",
@@ -687,9 +687,9 @@
     "version": "3.6.5"
   },
   "openssl_4_0": {
-    "name": "openssl-4.0.3",
+    "name": "openssl-4.0.4",
     "pname": "openssl",
-    "version": "4.0.3"
+    "version": "4.0.4"
   },
   "openssl_legacy": {
     "name": "openssl-3.6.5",
@@ -717,9 +717,9 @@
     "version": "10.49"
   },
   "pdns": {
-    "name": "pdns-5.0.8",
+    "name": "pdns-5.0.10",
     "pname": "pdns",
-    "version": "5.0.8"
+    "version": "5.0.10"
   },
   "percona-server": {
     "name": "percona-server-8.4.10-10",
@@ -787,9 +787,9 @@
     "version": "0.29.2"
   },
   "podman": {
-    "name": "podman-5.8.9",
+    "name": "podman-5.8.11",
     "pname": "podman",
-    "version": "5.8.9"
+    "version": "5.8.11"
   },
   "poetry": {
     "name": "poetry-2.4.1",
