@@ -8,6 +8,7 @@
   systemd,
   coreutils,
   gnugrep,
+  jq,
   xfsprogs,
   fc,
 }:
@@ -31,6 +32,7 @@ stdenv.mkDerivation rec {
     util-linux
     coreutils
     xfsprogs
+    jq
   ];
 
   installPhase = ''
