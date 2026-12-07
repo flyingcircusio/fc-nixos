@@ -1,7 +1,6 @@
 name: "Check auto-mergeability of PR"
 on:
-  # use pull_request_target to also run on PRs with merge conflict
-  pull_request_target:
+  pull_request:
     types: [labeled, unlabeled, ready_for_review, opened, reopened, synchronize]
   pull_request_review:
     types: [submitted, dismissed]
