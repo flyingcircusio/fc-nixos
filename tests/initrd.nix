@@ -35,11 +35,9 @@ import ./make-test-python.nix (
           };
         };
         flyingcircus.initrd = {
+          # XXX: Is there a reason to deviate from the flags set in flyingcircus-virtual?
           formatXFS = {
-            # nrext64 requires kernel 6.5+
-            # exchange-range, parent pointers requires kernel 6.10+ and is not recommended until kernel 6.18+
-            "/dev/disk/by-partlabel/tmp" =
-              "-L tmp -q -K -m crc=1,finobt=1,bigtime=1 -i nrext64=0,exchange=0 -n parent=0 -d su=4m,sw=1";
+            "/dev/disk/by-partlabel/tmp" = "-L tmp -q -K -d su=4m,sw=1";
           };
           collectQemuData = true;
         };
@@ -75,7 +73,9 @@ import ./make-test-python.nix (
             if test -z "$FSTYPE"; then
               sgdisk -o /dev/vdb
               sgdisk -a 8192 -n 1:8192:0 -c "1:tmp" -t 1:8300 /dev/vdb
-              mkfs.xfs -L tmp /dev/vdb1
+              # pre-format tmp, but with bigtime disabled, so we can use this
+              # as an indicator for a reformat having happened
+              mkfs.xfs -L tmp -m bigtime=0 /dev/vdb1
 
               sgdisk -o /dev/vdc
               sgdisk -n 1:: -c "1:cidata" -t 1:8300 /dev/vdc
@@ -99,6 +99,7 @@ import ./make-test-python.nix (
 
       with subtest("xfs upgrade/format"):
         assert "drwxrwxrwt" in (r := machine.succeed('stat /tmp')), r
+        assert "bigtime=1" in (r := machine.succeed('xfs_info /dev/disk/by-label/tmp')), r
 
       with subtest("/tmp data"):
         machine.succeed('mkdir /tmp/fc-data')
