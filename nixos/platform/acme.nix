@@ -24,7 +24,7 @@ lib.mkMerge [
       n: cert:
       lib.nameValuePair "ssl_cert_acme_${n}" {
         notification = "ACME (Letsencrypt) certificate for ${n} is invalid or will expire soon";
-        command = "sudo ${checkCert} ${cert.directory}/fullchain.pem ${n}";
+        command = "sudo ${checkCert} ${cert.directory}/fullchain.pem --warn 10 --crit 7 ${n}";
         interval = 3600;
       }
     ) config.security.acme.certs;
