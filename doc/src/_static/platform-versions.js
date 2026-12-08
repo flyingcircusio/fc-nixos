@@ -203,10 +203,6 @@ window.PLATFORM_VERSIONS = {
       "26.05",
       "25.11"
     ],
-    "platform/upgrades-whats-new": [
-      "26.05",
-      "25.11"
-    ],
     "platform/user-profile": [
       "26.05",
       "25.11"
