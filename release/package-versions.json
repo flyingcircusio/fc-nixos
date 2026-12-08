@@ -90,14 +90,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-158.0.8127.88",
+    "name": "chromedriver-unwrapped-158.0.8127.107",
     "pname": "chromedriver-unwrapped",
-    "version": "158.0.8127.88"
+    "version": "158.0.8127.107"
   },
   "chromium": {
-    "name": "chromium-158.0.8127.88",
+    "name": "chromium-158.0.8127.107",
     "pname": "chromium",
-    "version": "158.0.8127.88"
+    "version": "158.0.8127.107"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.5",
@@ -231,9 +231,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-161.0",
+    "name": "firefox-161.0.1",
     "pname": "firefox",
-    "version": "161.0"
+    "version": "161.0.1"
   },
   "gcc": {
     "name": "gcc-wrapper-15.3.0",
@@ -535,9 +535,9 @@
     "version": "3.3.5"
   },
   "mastodon": {
-    "name": "mastodon-4.6.12",
+    "name": "mastodon-4.6.13",
     "pname": "mastodon",
-    "version": "4.6.12"
+    "version": "4.6.13"
   },
   "matomo": {
     "name": "matomo-5.14.2",
