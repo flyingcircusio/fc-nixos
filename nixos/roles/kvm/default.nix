@@ -94,10 +94,14 @@ in
         type = with lib.types; nullOr str;
         description = ''
           Note that this should only enable a minimal set of features and that
-          each VM later enables the features it supports at boot time.
+          each VM (>=25.11) later enables the features it supports at boot time.
           (See flyingcircus.initrd.formatXFS/upgradeXFS for more info.)
         '';
-        default = "-q -f -K -m crc=1,finobt=1 -i nrext64=0,exchange=0 -d su=4m,sw=1 -n parent=0";
+        # metadir: requires kernels >= 6.13 => fc-nixos >=26.05
+        # reflink: >= 4.9, bigtime: >= 5.10
+        # useful for reference: default flags at time a certain kernel was released
+        # https://git.kernel.org/pub/scm/fs/xfs/xfsprogs-dev.git/tree/mkfs/
+        default = "-q -f -K -m reflink=1,crc=1,finobt=1,metadir=0,inobtcount=0,bigtime=1 -i nrext64=0,exchange=0 -d su=4m,sw=1 -n parent=0";
       };
       migrationBandwidth = lib.mkOption {
         type = lib.types.int;
