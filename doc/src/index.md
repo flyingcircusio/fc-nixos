@@ -2,41 +2,55 @@
 global_sync_id: "v2"
 ---
 
-# Flying Circus Operator’s Manual
+# Flying Circus documentation
 
-**Welcome to the Flying Circus documentation.** This guide covers the platform architecture, application deployment instructions, and reference documentation for the NixOS-based cloud platform, all managed components (roles), and all associated infrastructure services.
+The Flying Circus provides infrastructure, platform, and application operation
+services to support owners an developers of running mission-critical, bespoke
+applications.
 
----
 
-## Documentation Overview
+<div class="grid cards" markdown>
 
-Explore our core guides, infrastructure concepts, and self-service capabilities:
+-   **Infrastructure**
 
-| Topic | Highlights & Quick Links |
-| :--- | :--- |
-| **🚀 Getting Started** | [First Steps & Tutorial](./infrastructure/getting-started.md) · [Application Deployments](./platform/deployment/index.md) · [User Accounts & SSH](./platform/users/index.md) |
-| **⚙️ Infrastructure & Core** | [Virtual Machines](./infrastructure/vms.md) · [Dual-Interface Networking](./infrastructure/networking/index.md) · [Block Storage](./infrastructure/block-storage.md) · [Backups](./infrastructure/backup.md) |
-| **☁️ Self-Service** | [Object Storage (S3-Compatible)](./infrastructure/object-storage.md) · [AI & Machine Learning (LLM-API, Open WebUI etc.)](./infrastructure/ai-ml.md) · [Portal (my.flyingcircus.io)](https://my.flyingcircus.io){:target="_blank"} |
-| **📦 Managed Components** | Components (roles) are preconfigured, automated service modules managed by Flying Circus. Ready-to-use environments for e.g. PostgreSQL, MariaDB, MySQL, Kubernetes (k3s), NGINX, Redis, OpenSearch, and [more](components/index.md). |
+    ---
 
----
+   	[Compute](./infrastructure/vms.md), [Storage](./infrastructure/block-storage.md),
+   	[Networking](...), [AI](...), and other types of resources to run
+   	your applications in our cloud, on dedicated hardware, and
+   	on-premise in your own data center.
 
-## Platform Editions & Releases
+-   **Platform and components**
 
-Our **supported release window** covers three versions aligned with NixOS upstream:
+    ---
 
-+ **Stable:** The latest official NixOS release. For detailed migration paths and release history, see the **[Platform What's new and Upgrades](./platform/upgrades-whats-new.md)**.
+    Our platform encodes our decades-long experience in reusable
+    services like [user management](./platform/users/index.md), [monitoring](./platform/monitoring.md), our [customer portal](https://my.flyingcircus.io), our [API](./platform/api/index.md), and more.
 
-+ **Sunsetting:** The two prior releases without upstream support, maintained as an extended grace period for upgrades.
+    Based on NixOS we provide managed reusable [components](./components/index.md) with battle-tested
+    configurations like nginx, Vinyl cache, PostgreSQL, and many more.
 
-> **Tip:** Use the **version selector in the top-right navigation** to switch to the documentation matching your deployed release.
+-   **Application operations and support**
 
----
+    ---
 
-## Support & Operations
+  	Our managed, guided, and hosted service levels ensure your application
+  	is available when you need it and your developers stay productive
+  	even under pressure.
 
-**Need help with your setup or running into an issue?** Whether it's a general question, daily project chat via Matrix, or an urgent production incident, find all contact channels, SLA response times, and emergency hotline details in our **[Support Guide](./support.md)**.
+  	We provide [support](./support.md) through various channels and provide
+  	live [system status](https://status.flyingcircus.io) information.
 
-* **Ticket Support:** Email [support@flyingcircus.io](mailto:support@flyingcircus.io)
-* **Phone Support:** +49 345 219401-0
-* **System Status:** Live incidents and scheduled maintenance at [status.flyingcircus.io](https://status.flyingcircus.io){:target="_blank"}
+-   **Releases**
+
+    ---
+
+    We provide a continuously maintained environment with weekly updates
+    that includes security and bugfixes for all of our services.
+
+    Based on our NixOS foundation we provide larger upgrades twice per year,
+    usually in April and November.
+
+    Our
+
+</div>

@@ -28,16 +28,16 @@
 # Versioned docs are reachable via the client-side version switcher
 # (see _static/version-switcher*.js), not via nav groups.
 [project]
-site_name    = "Flying Circus Platform"
-site_url     = "https://docs.flyingcircus.io"
-copyright    = "Flying Circus Internet Operations GmbH"
-docs_dir     = "src"
-site_dir     = "_build"
+site_name = "Flying Circus Platform"
+site_url = "https://docs.flyingcircus.io"
+copyright = "Flying Circus Internet Operations GmbH"
+docs_dir = "src"
+site_dir = "_build"
 use_directory_urls = false
-extra_css    = [
-    "_static/flyingcircus.css",
-    "_static/version-switcher.css",
-    "_static/vendor/glightbox.min.css",
+extra_css = [
+  "_static/flyingcircus.css",
+  "_static/version-switcher.css",
+  "_static/vendor/glightbox.min.css",
 ]
 # Load order matters: the data file provides window.PLATFORM_VERSIONS,
 # the URL module (window.VersionSwitcherUrls) must exist before
@@ -48,12 +48,12 @@ extra_css    = [
 # stylesheet link to the local vendor copy (same self-hosting policy as
 # the vendored fonts).
 extra_javascript = [
-    "_static/vendor/glightbox.min.js",
-    "_static/glightbox-local.js",
-    "_static/platform-versions.js",
-    "_static/version-switcher-urls.js",
-    "_static/version-switcher.js",
-    "_static/version-switcher-fallback.js",
+  "_static/vendor/glightbox.min.js",
+  "_static/glightbox-local.js",
+  "_static/platform-versions.js",
+  "_static/version-switcher-urls.js",
+  "_static/version-switcher.js",
+  "_static/version-switcher-fallback.js",
 ]
 
 nav = [
@@ -64,103 +64,123 @@ nav = [
   # release: update the Changelog target and run
   # `./appenv python -m tools.gen_changes_index`.
   { "General" = [
+    { "Getting started" = "infrastructure/getting-started.md" },
+    { "Support" = "support.md" },
+    { "Release notes (26.11)" = [
+      "releases/index.md",
       { "Changelog" = "changes/2026/r033.md" },
-      { "Security" = [
-          "security/data-protection.md",
-          "security/disaster-recovery.md",
-          "security/network.md",
-          "security/policy.md",
-          "security/software-vulnerabilities.md"
-      ] },
-      { "Support" = "support.md" }
+      { "Lifecycle policy" = "releases/policy.md" },
+    ] },
+    { "Security" = [
+      "security/policy.md",
+      "security/data-protection.md",
+      "security/software-vulnerabilities.md",
+      "security/disaster-recovery.md",
+      "security/network.md",
+    ] },
   ] },
   { "Infrastructure" = [
-      { "Getting started" = "infrastructure/getting-started.md" },
-      { "VMs" = "infrastructure/vms.md" },
-      { "AI & ML" = "infrastructure/ai-ml.md" },
-      { "Networking" = [
-          "infrastructure/networking/networking.md",
-          "infrastructure/networking/connecting.md",
-          "infrastructure/networking/firewall.md",
-          "infrastructure/networking/outbound.md",
-          "infrastructure/networking/redundant-router.md"
-      ] },
-      { "Block Storage" = "infrastructure/block-storage.md" },
-      { "Object Storage" = "infrastructure/object-storage.md" },
+    { "Compute" = "infrastructure/vms.md" },
+    { "AI" = "infrastructure/ai-ml.md" },
+    { "Storage" = [
+      { "Block devices" = "infrastructure/block-storage.md" },
+      { "Object storage" = "infrastructure/object-storage.md" },
       { "Backup" = "infrastructure/backup.md" },
-      { "Hardware" = [
-          "infrastructure/hardware/data-centers.md",
-          "infrastructure/hardware/specs.md"
-      ] }
+    ] },
+    { "Networking" = [
+      "infrastructure/networking/networking.md",
+      "infrastructure/networking/connecting.md",
+      "infrastructure/networking/firewall.md",
+      "infrastructure/networking/outbound.md",
+      "infrastructure/networking/redundant-router.md",
+    ] },
+    { "Data Centers" = [
+      "infrastructure/hardware/data-centers.md",
+      "infrastructure/hardware/specs.md",
+    ] },
   ] },
   { "Platform" = [
-      "platform/upgrades-whats-new.md",
-      { "Philosophy" = "platform/philosophy.md" },
-      { "Users" = [
-          { "Generating SSH keys" = "platform/users/ssh-keygen.md" },
-          { "User Package Management" = "platform/user-profile.md" }
-      ] },
-      { "Operations & Security" = [
-          { "Base Environment" = "platform/base.md" },
-          { "Cron" = "platform/cron.md" },
-          { "Firewall" = "platform/firewall.md" },
-          { "Garbage Collection" = "platform/garbage-collection.md" },
-          { "Local Configuration" = "platform/local.md" },
-          { "Logging" = "platform/logging.md" },
-          { "Monitoring" = "platform/monitoring.md" },
-          { "Logrotate" = "platform/logrotate.md" },
-          { "Maintenance" = "platform/maintenance.md" },
-          { "Systemd" = "platform/systemd.md" }
-      ] },
-      { "Deployments" = [
-          "platform/deployment/lamp.md",
-          "platform/deployment/mongodb.md"
-      ] },
-      { "API" = [
-          "platform/api/introduction.md",
-          "platform/api/examples.md",
-          "platform/api/methods.md",
-          "platform/api/types.md",
-          "platform/api/log.md"
-      ] }
+    { "Philosophy" = "platform/philosophy.md" },
+    { "Application deployments" = [
+      "platform/deployment/lamp.md",
+      "platform/deployment/mongodb.md",
+    ] },
+    { "Projects and resource groups" = "projects.md" },
+    { "User management" = [
+      "platform/users/index.md",
+      { "Generating SSH keys" = "platform/users/ssh-keygen.md" },
+      { "User package management" = "platform/user-profile.md" },
+    ] },
+    { "Firewalling" = "platform/firewall.md" },
+    { "Logging" = [
+      "platform/logging.md",
+      "platform/logrotate.md",
+    ] },
+    { "Maintenance" = "platform/maintenance.md" },
+    { "Monitoring" = "platform/monitoring.md" },
+    { "NixOS-specific topics" = [
+      { "Base environment" = "platform/base.md" },
+      { "Cron" = "platform/cron.md" },
+      { "Garbage collection" = "platform/garbage-collection.md" },
+      { "Local configuration" = "platform/local.md" },
+      { "Systemd" = "platform/systemd.md" },
+    ] },
+    { "API" = [
+      "platform/api/index.md",
+      "platform/api/introduction.md",
+      "platform/api/examples.md",
+      "platform/api/methods.md",
+      "platform/api/types.md",
+      "platform/api/log.md",
+    ] },
   ] },
   { "Components" = [
-      { "Overview" = "components/index.md" },
-      { "Databases" = [
-          { "FerretDB" = "components/ferretdb.md" },
-          { "MariaDB" = "components/mariadb.md" },
-          { "MongoDB" = "components/mongodb.md" },
-          { "MySQL" = "components/mysql.md" },
-          { "PostgreSQL" = "components/postgresql.md" } ] },
-      { "Web Serving" = [
-          { "LAMP (Apache/php-fpm)" = "components/lamp.md" },
-          { "Webgateway (NGINX, HAProxy)" = "components/webgateway.md" },
-          { "Vinyl Cache / Varnish (Webproxy)" = "components/webproxy.md" } ] },
-      { "Containers & Orchestration" = [
-          { "Docker" = "components/docker.md" },
-          { "Kubernetes Cluster (k3s)" = "components/kubernetes.md" } ] },
-      { "Caching & Messaging" = [
-          { "Memcached" = "components/memcached.md" },
-          { "RabbitMQ" = "components/rabbitmq.md" },
-          { "Redis" = "components/redis.md" } ] },
-      { "Mail" = [
-          { "Mail server" = "components/mailserver.md" },
-          { "Mail stub" = "components/mailstub.md" } ] },
-      { "AI & Machine Learning" = [
-          { "Open WebUI" = "components/open-webui.md" },
-          { "Slurm Workload Manager" = "components/slurm.md" } ] },
-      { "Developer Tools" = [
-          { "Development Host" = "components/devhost.md" },
-          { "Gitlab" = "components/gitlab.md" } ] },
-      { "Search & Analytics" = [
-          { "Matomo" = "components/matomo.md" },
-          { "OpenSearch" = "components/opensearch.md" } ] },
-      { "Monitoring" = [
-          { "Statshost (Grafana, Prometheus, Loki)" = "components/statshost.md" } ] },
-      { "Storage & Networking" = [
-          { "External network gateway" = "components/external_net.md" },
-          { "NFS" = "components/nfs.md" } ] }
-  ] }
+    { "Overview" = "components/index.md" },
+    { "Databases" = [
+      { "FerretDB" = "components/ferretdb.md" },
+      { "MariaDB" = "components/mariadb.md" },
+      { "MongoDB" = "components/mongodb.md" },
+      { "MySQL" = "components/mysql.md" },
+      { "PostgreSQL" = "components/postgresql.md" },
+    ] },
+    { "Web Serving" = [
+      { "LAMP (Apache/php-fpm)" = "components/lamp.md" },
+      { "Webgateway (NGINX, HAProxy)" = "components/webgateway.md" },
+      { "Vinyl Cache / Varnish (Webproxy)" = "components/webproxy.md" },
+    ] },
+    { "Containers and orchestration" = [
+      { "Docker" = "components/docker.md" },
+      { "Kubernetes Cluster (k3s)" = "components/kubernetes.md" },
+    ] },
+    { "Caching and messaging" = [
+      { "Memcached" = "components/memcached.md" },
+      { "RabbitMQ" = "components/rabbitmq.md" },
+      { "Redis" = "components/redis.md" },
+    ] },
+    { "Mail" = [
+      { "Mail server" = "components/mailserver.md" },
+      { "Mail stub" = "components/mailstub.md" },
+    ] },
+    { "AI and ML" = [
+      { "Open WebUI" = "components/open-webui.md" },
+      { "Slurm Workload Manager" = "components/slurm.md" },
+    ] },
+    { "Developer tools" = [
+      { "Development Host" = "components/devhost.md" },
+      { "Gitlab" = "components/gitlab.md" },
+    ] },
+    { "Search and analytics" = [
+      { "Matomo" = "components/matomo.md" },
+      { "OpenSearch" = "components/opensearch.md" },
+    ] },
+    { "Monitoring" = [
+      { "Statshost (Grafana, Prometheus, Loki)" = "components/statshost.md" },
+    ] },
+    { "Storage and networking" = [
+      { "External network gateway" = "components/external_net.md" },
+      { "NFS" = "components/nfs.md" },
+    ] },
+  ] },
 ]
 [theme]
 name = "modern"
@@ -168,21 +188,22 @@ variant = "slate"
 
 [project.theme]
 language = "en"
-variant  = "classic"
-logo     = "_static/RZ_FC-Logo_RGB_100-1080.svg"
+variant = "classic"
+logo = "_static/RZ_FC-Logo_RGB_100-1080.svg"
 # Local template overrides (theme/partials/...): the logo anchors link the
 # manual index even though index.md is not in the nav (upstream would link
 # the FIRST nav page there).
 custom_dir = "theme"
 features = [
-    "content.code.copy",
-    "navigation.footer",
-    "navigation.instant",
-    "navigation.instant.prefetch",
-    "navigation.top",
-    "navigation.sections",
-    "navigation.tracking",
-    "search.highlight",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
 ]
 
 # Self-hosted fonts: font = false suppresses the Google Fonts <link> and the
@@ -194,16 +215,16 @@ features = [
 font = false
 
 [[project.theme.palette]]
-scheme      = "default"
-primary     = "custom"
-accent      = "custom"
+scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
-scheme      = "slate"
-primary     = "custom"
-accent      = "custom"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
 
@@ -219,8 +240,8 @@ permalink = true
 [project.markdown_extensions.pymdownx.caret]
 [project.markdown_extensions.pymdownx.details]
 [project.markdown_extensions.pymdownx.highlight]
-anchor_linenums     = true
-line_spans          = "__span"
+anchor_linenums = true
+line_spans = "__span"
 pygments_lang_class = true
 [project.markdown_extensions.pymdownx.inlinehilite]
 [project.markdown_extensions.pymdownx.keys]
@@ -282,4 +303,3 @@ limit = 0
 [feeds.ics]
 # Release notes are not calendar events -- no ICS feed.
 enabled = false
-

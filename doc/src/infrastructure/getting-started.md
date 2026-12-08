@@ -1,4 +1,4 @@
-![](../../images/vorteile250.png){ align=right }
+
 
 # Getting started { #firststeps }
 
