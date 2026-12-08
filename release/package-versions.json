@@ -286,7 +286,7 @@
     "version": "19.5.9"
   },
   "glibc": {
-    "name": "glibc-2.44-57",
+    "name": "glibc-2.44-79",
     "pname": "glibc",
     "version": "2.44"
   },
@@ -423,9 +423,9 @@
   "libcusparse": {},
   "libcusparse_lt": {},
   "libffi": {
-    "name": "libffi-3.8.0",
+    "name": "libffi-3.8.1",
     "pname": "libffi",
-    "version": "3.8.0"
+    "version": "3.8.1"
   },
   "libgcrypt": {
     "name": "libgcrypt-1.12.4",
@@ -480,9 +480,9 @@
     "version": "1.1.45"
   },
   "libyaml": {
-    "name": "libyaml-0.2.5",
+    "name": "libyaml-0.2.6",
     "pname": "libyaml",
-    "version": "0.2.5"
+    "version": "0.2.6"
   },
   "linuxKernelGPU": {
     "name": "linux-6.18.66",
@@ -907,9 +907,9 @@
     "version": "0.15.3"
   },
   "python3Packages.pyyaml": {
-    "name": "python3.14-pyyaml-6.0.3",
+    "name": "python3.14-pyyaml-6.0.4",
     "pname": "pyyaml",
-    "version": "6.0.3"
+    "version": "6.0.4"
   },
   "python3Packages.requests": {
     "name": "python3.14-requests-2.34.2",
@@ -1157,8 +1157,8 @@
     "version": "5.9.2"
   },
   "zstd": {
-    "name": "zstd-1.5.7",
+    "name": "zstd-1.6.0",
     "pname": "zstd",
-    "version": "1.5.7"
+    "version": "1.6.0"
   }
 }
