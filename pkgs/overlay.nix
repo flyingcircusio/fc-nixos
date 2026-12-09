@@ -19,10 +19,10 @@ let
     # a few additional modifications and updates to the original upstream packaging
     import
       (fetchFromGitHub {
-        hash = "sha256-RIo+rVVGk7/vD8QXyDJ0hQSWzU1sET1KdRiwVEm+GG0=";
+        hash = "sha256-lx+kIe9S1G64taAer3dS7XKO3d3g7xBj0X/fwiMYeHs=";
         owner = "flyingcircusio";
         repo = "nixpkgs";
-        rev = "38815aab5fa9d1ab6f2e9d9f2929a49a7feef41a";
+        rev = "29aff707529c9bbdeec9012fc668cc4df25e1bb4";
         # branch = "fc-ceph-pacific"
       })
       {
@@ -274,9 +274,17 @@ builtins.mapAttrs (_: patchPhps phpLogPermissionPatch) {
     in
     rec {
       inherit (patchedCeph) ceph ceph-client;
-      # XXX: ceph-client for now also contains *our* rbd-locktool executable.
       # We should reconsider this once we are able to use ceph from the current nixpkgs.
       libceph = ceph.lib;
+      deprecated-rbd-locktool =
+        self.writers.writePython3BinFromFile ./ceph/pacific/deprecated-rbd-locktool.py
+          {
+            dependencies = [ ceph-client ];
+            flakeIgnore = [
+              "E501"
+              "E265"
+            ];
+          };
     };
 
   consul = builtins.trace "using 21.05 consul" (

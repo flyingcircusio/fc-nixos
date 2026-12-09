@@ -45,6 +45,7 @@ rec {
 
     fc-qemu = pkgs.fc."qemu-${release}";
     qemu = pkgs."qemu-ceph-${release}";
+    deprecated-rbd-locktool = pkgs."ceph-${release}".deprecated-rbd-locktool;
   };
 
   # helper functions
