@@ -447,6 +447,11 @@ import ./make-test-python.nix (
 
         host1.wait_for_unit("nginx", timeout=10)
 
+        with subtest("report cpu models"):
+          result = show(host1, "fc-qemu report-host-to-directory")
+          assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
+          assert "I supported-vm-feature-flags" in result, result
+
         with subtest("Run tests"):
           host1.succeed("run-tests ${testOpsToUse}", timeout=${toString testTimeout})
 
@@ -486,6 +491,7 @@ import ./make-test-python.nix (
           host1.execute("pkill -f qemu")
           host1.execute("rm -rf /run/qemu.*")
           host1.succeed("cp /etc/simplevm.cfg /etc/qemu/vm/")
+          host1.succeed("systemctl start fake-directory")
           host1.succeed("fc-qemu start simplevm")
           result = show(host1, "fc-qemu ls")
           assert "I simplevm              online                         cores=1 memory_booked='256'" in result, repr(result)
@@ -495,10 +501,6 @@ import ./make-test-python.nix (
           assert "OK - 1 VMs - " in result, result
           assert " MiB used - " in result, result
           assert " MiB expected" in result, result
-
-          result = show(host1, "fc-qemu report-host-to-directory")
-          assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
-          assert "I supported-vm-feature-flags" in result, result
 
           result = show(host1, "fc-qemu-scrub")
           assert "I simplevm              running-ensure                 generation=0" in result, result
