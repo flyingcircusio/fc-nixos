@@ -6,7 +6,6 @@ import io
 import json
 import os
 import string
-import subprocess
 import sys
 import syslog
 from datetime import datetime
@@ -706,15 +705,20 @@ def init_logging(
     context = {}
     loggers = {}
 
-    if logdir is not None:
+    # systemd sets JOURNAL_STREAM when stdout/stderr are connected to the
+    # journal. The journal is then our log sink: logging to a file as well
+    # duplicates messages, and commands that run as an unprivileged user
+    # (e.g. `fc-maintenance check` from sensu-client) cannot write to
+    # root-owned log files anyway.
+    journal_stream = bool(os.environ.get("JOURNAL_STREAM"))
+
+    failed_log_file = None
+    if logdir is not None and not journal_stream:
+        main_log_file_name = logdir / f"{syslog_identifier}.log"
         try:
-            main_log_file_name = logdir / f"{syslog_identifier}.log"
             main_log_file = open(main_log_file_name, "a")
         except PermissionError:
-            print(
-                f"Warning: failed to set up logging to {main_log_file_name}, continuing.",
-                file=sys.stderr,
-            )
+            failed_log_file = main_log_file_name
         else:
             loggers["file"] = structlog.PrintLoggerFactory(main_log_file)
             context["logdir"] = logdir
@@ -723,19 +727,8 @@ def init_logging(
 
     # If the journal module is available and stdout is connected to journal, we
     # shouldn't log to console because output would be duplicated in the journal.
-    if log_to_console:
-        if journal and os.environ.get("JOURNAL_STREAM"):
-            print(
-                "Detected systemd journal context. "
-                "Disabling output to stdout/stderr.",
-                file=sys.stderr,
-            )
-            print("Running in unit:", file=sys.stderr)
-            pid = os.getpid()
-            unit_info = subprocess.getoutput(f"systemctl status {pid}")
-            print(unit_info.splitlines()[0], file=sys.stderr)
-        else:
-            loggers["console"] = structlog.PrintLoggerFactory(sys.stderr)
+    if log_to_console and not (journal and journal_stream):
+        loggers["console"] = structlog.PrintLoggerFactory(sys.stderr)
 
     structlog.configure(
         processors=processors,
@@ -745,6 +738,23 @@ def init_logging(
     _install_stamina_retry_hook()
 
     log = structlog.get_logger()
+
+    if failed_log_file is not None:
+        log.warning(
+            "logging-file-not-writable",
+            _replace_msg=(
+                "Warning: failed to set up logging to {log_file}, continuing."
+            ),
+            log_file=str(failed_log_file),
+        )
+    if journal and journal_stream:
+        log.debug(
+            "journal-context",
+            _replace_msg=(
+                "Detected systemd journal context. "
+                "Disabling output to stdout/stderr."
+            ),
+        )
 
     if log_cmd_output:
         if not logdir:

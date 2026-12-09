@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 import syslog
 
 import pytest
@@ -142,3 +145,71 @@ def test_journal_renderer_replace_msg(journald_renderer):
     assert (
         rendered["journal"]["MESSAGE"] == "test-event: test msg with pid 123"
     )
+
+
+def test_init_logging_journal_context_is_quiet(tmp_path):
+    """Under systemd, logging must not print to stdout/stderr.
+
+    The journal is the sink, so no console output and no separate log file
+    are wanted. In particular, `init_logging` must not shell out to
+    `systemctl status`.
+    """
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "from pathlib import Path\n"
+                "from fc.util.logging import init_logging\n"
+                "init_logging(False, Path(sys.argv[1]))\n"
+            ),
+            str(tmp_path),
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+        env={**os.environ, "JOURNAL_STREAM": "8:12345"},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+    assert result.stderr == ""
+    assert not (tmp_path / "fc-agent.log").exists()
+
+
+def test_init_logging_permission_error_warns_once(tmp_path):
+    """A non-writable log file is reported as a single structured warning."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import builtins\n"
+                "import sys\n"
+                "from pathlib import Path\n"
+                "real_open = builtins.open\n"
+                "def fake_open(file, *args, **kwargs):\n"
+                "    if Path(file).name == 'fc-agent.log':\n"
+                "        raise PermissionError(str(file))\n"
+                "    return real_open(file, *args, **kwargs)\n"
+                "builtins.open = fake_open\n"
+                "from fc.util.logging import init_logging\n"
+                "init_logging(False, Path(sys.argv[1]))\n"
+            ),
+            str(tmp_path),
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+        env={
+            key: value
+            for key, value in os.environ.items()
+            if key != "JOURNAL_STREAM"
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+    assert result.stderr.count("failed to set up logging") == 1
+    assert "Traceback" not in result.stderr

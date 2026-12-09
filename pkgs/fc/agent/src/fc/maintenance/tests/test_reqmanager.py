@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 import os.path as p
 import socket
@@ -766,3 +767,23 @@ def test_check_request_stuck_in_queue_should_warn(request_population):
         print(res)
         assert res.warnings
         assert "in the queue for 168 hours" in res.warnings[0]
+
+
+@freezegun.freeze_time("2016-04-21 11:00:01")
+def test_check_request_stuck_in_queue_uses_lead_time_from_enc(
+    request_population,
+):
+    with request_population(1) as (rm, reqs):
+        reqs[0].added_at = datetime.datetime(
+            2016, 4, 20, 11, tzinfo=datetime.UTC
+        )
+        reqs[0].state = State.pending
+        reqs[0].save()
+        rm.enc_path.write_text(
+            json.dumps({"parameters": {"maintenance_lead_time": 23}})
+        )
+
+        res = rm.check()
+        print(res)
+        assert res.warnings
+        assert "in the queue for 24 hours" in res.warnings[0]

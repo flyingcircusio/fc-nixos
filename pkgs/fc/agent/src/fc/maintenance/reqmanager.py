@@ -32,6 +32,9 @@ from .state import ARCHIVE, State
 
 DEFAULT_SPOOLDIR = "/var/spool/maintenance"
 DEFAULT_CONFIG_FILE = "/etc/fc-agent.conf"
+# Fallback warning threshold for the maintenance queue check, used when the
+# resource group's lead time cannot be read from the ENC.
+DEFAULT_MAINTENANCE_LEAD_TIME_HOURS = 7 * 24
 
 _log = structlog.get_logger()
 
@@ -1197,6 +1200,24 @@ class ReqManager:
                     f"\n[bold blue]Notice:[/bold blue] Other requests: {other}"
                 )
 
+    def get_maintenance_lead_time_hours(self) -> int:
+        """Return the resource group's maintenance lead time in hours.
+
+        The directory exposes the lead time as
+        ``parameters.maintenance_lead_time`` in the ENC. Commands may run
+        without permission to read the ENC (e.g. ``fc-maintenance check`` as
+        sensu-client), so fall back to a conservative default if the value is
+        unavailable.
+        """
+        try:
+            enc = json.loads(self.enc_path.read_text())
+            lead_time = int(enc["parameters"]["maintenance_lead_time"])
+        except (OSError, TypeError, ValueError, KeyError):
+            return DEFAULT_MAINTENANCE_LEAD_TIME_HOURS
+        if lead_time <= 0:
+            return DEFAULT_MAINTENANCE_LEAD_TIME_HOURS
+        return lead_time
+
     def check(self) -> CheckResult:
         errors = []
         warnings = []
@@ -1240,9 +1261,10 @@ class ReqManager:
         longest_in_queue_hours = (
             metrics["request_longest_in_queue_duration"] / 3600
         )
-        # XXX: We probably want to get the lead time from the directory for a
-        # better threshold.
-        longest_in_queue_hours_warning = 7 * 24
+        # The directory schedules requests so that customers are notified
+        # within the resource group's lead time. A request waiting longer than
+        # that has missed its scheduling window.
+        longest_in_queue_hours_warning = self.get_maintenance_lead_time_hours()
 
         if longest_in_queue_hours > longest_in_queue_hours_warning:
             warnings.append(
