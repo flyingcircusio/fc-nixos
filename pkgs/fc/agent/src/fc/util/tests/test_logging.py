@@ -179,7 +179,11 @@ def test_init_logging_journal_context_is_quiet(tmp_path):
 
 
 def test_init_logging_permission_error_warns_once(tmp_path):
-    """A non-writable log file is reported as a single structured warning."""
+    """A non-writable log file is reported as a single structured warning.
+
+    ``fc-maintenance check`` initializes logging twice (Typer callback and
+    command), so a repeated initialization must not repeat the warning.
+    """
     result = subprocess.run(
         [
             sys.executable,
@@ -196,6 +200,7 @@ def test_init_logging_permission_error_warns_once(tmp_path):
                 "builtins.open = fake_open\n"
                 "from fc.util.logging import init_logging\n"
                 "init_logging(False, Path(sys.argv[1]))\n"
+                "init_logging(False, Path(sys.argv[1]), log_to_console=False)\n"
             ),
             str(tmp_path),
         ],

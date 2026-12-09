@@ -705,6 +705,11 @@ def init_logging(
     context = {}
     loggers = {}
 
+    # Some commands call init_logging twice (the Typer callback initializes
+    # logging, then the command re-initializes it with specific console
+    # settings). Report setup problems only once per process.
+    already_initialized = logging_initialized()
+
     # systemd sets JOURNAL_STREAM when stdout/stderr are connected to the
     # journal. The journal is then our log sink: logging to a file as well
     # duplicates messages, and commands that run as an unprivileged user
@@ -739,7 +744,7 @@ def init_logging(
 
     log = structlog.get_logger()
 
-    if failed_log_file is not None:
+    if failed_log_file is not None and not already_initialized:
         log.warning(
             "logging-file-not-writable",
             _replace_msg=(
@@ -747,7 +752,7 @@ def init_logging(
             ),
             log_file=str(failed_log_file),
         )
-    if journal and journal_stream:
+    if journal and journal_stream and not already_initialized:
         log.debug(
             "journal-context",
             _replace_msg=(
