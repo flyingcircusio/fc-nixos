@@ -711,14 +711,11 @@ def init_logging(
     already_initialized = logging_initialized()
 
     # systemd sets JOURNAL_STREAM when stdout/stderr are connected to the
-    # journal. The journal is then our log sink: logging to a file as well
-    # duplicates messages, and commands that run as an unprivileged user
-    # (e.g. `fc-maintenance check` from sensu-client) cannot write to
-    # root-owned log files anyway.
+    # journal. Console logging is disabled then to avoid duplicate output.
     journal_stream = bool(os.environ.get("JOURNAL_STREAM"))
 
     failed_log_file = None
-    if logdir is not None and not journal_stream:
+    if logdir is not None:
         main_log_file_name = logdir / f"{syslog_identifier}.log"
         try:
             main_log_file = open(main_log_file_name, "a")
@@ -745,13 +742,27 @@ def init_logging(
     log = structlog.get_logger()
 
     if failed_log_file is not None and not already_initialized:
-        log.warning(
-            "logging-file-not-writable",
-            _replace_msg=(
-                "Warning: failed to set up logging to {log_file}, continuing."
-            ),
-            log_file=str(failed_log_file),
-        )
+        if journal:
+            # The journal still receives every log message. Unprivileged
+            # commands like `fc-maintenance check` cannot write the root-owned
+            # log file by design; don't report that as a problem.
+            log.debug(
+                "logging-file-not-writable",
+                _replace_msg=(
+                    "Failed to set up logging to {log_file}; "
+                    "logging to the journal only."
+                ),
+                log_file=str(failed_log_file),
+            )
+        else:
+            log.warning(
+                "logging-file-not-writable",
+                _replace_msg=(
+                    "Warning: failed to set up logging to {log_file}, "
+                    "continuing."
+                ),
+                log_file=str(failed_log_file),
+            )
     if journal and journal_stream and not already_initialized:
         log.debug(
             "journal-context",

@@ -150,9 +150,9 @@ def test_journal_renderer_replace_msg(journald_renderer):
 def test_init_logging_journal_context_is_quiet(tmp_path):
     """Under systemd, logging must not print to stdout/stderr.
 
-    The journal is the sink, so no console output and no separate log file
-    are wanted. In particular, `init_logging` must not shell out to
-    `systemctl status`.
+    The journal receives duplicate console output, so console logging is
+    suppressed. The file log is still set up when writable, and
+    `init_logging` must not shell out to `systemctl status`.
     """
     result = subprocess.run(
         [
@@ -175,7 +175,7 @@ def test_init_logging_journal_context_is_quiet(tmp_path):
     assert result.returncode == 0, result.stderr
     assert result.stdout == ""
     assert result.stderr == ""
-    assert not (tmp_path / "fc-agent.log").exists()
+    assert (tmp_path / "fc-agent.log").exists()
 
 
 def test_init_logging_permission_error_warns_once(tmp_path):
@@ -192,6 +192,8 @@ def test_init_logging_permission_error_warns_once(tmp_path):
                 "import builtins\n"
                 "import sys\n"
                 "from pathlib import Path\n"
+                "import fc.util.logging as logging\n"
+                "logging.journal = None\n"
                 "real_open = builtins.open\n"
                 "def fake_open(file, *args, **kwargs):\n"
                 "    if Path(file).name == 'fc-agent.log':\n"
@@ -218,3 +220,57 @@ def test_init_logging_permission_error_warns_once(tmp_path):
     assert result.stdout == ""
     assert result.stderr.count("failed to set up logging") == 1
     assert "Traceback" not in result.stderr
+
+
+def test_init_logging_permission_error_with_journal_is_quiet(tmp_path):
+    """A non-writable log file is not user-visible when the journal works.
+
+    Unprivileged checks cannot write `/var/log/fc-agent.log`. Their structured
+    logs still reach the journal, so this must not produce console output or
+    repeat on a second initialization.
+    """
+    journal_messages = tmp_path / "journal.log"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import builtins\n"
+                "import sys\n"
+                "from pathlib import Path\n"
+                "import fc.util.logging as logging\n"
+                "class FakeJournal:\n"
+                "    @staticmethod\n"
+                "    def send(**kwargs):\n"
+                "        with open(sys.argv[2], 'a') as f:\n"
+                "            f.write(kwargs.get('MESSAGE', '') + '\\n')\n"
+                "logging.journal = FakeJournal\n"
+                "real_open = builtins.open\n"
+                "def fake_open(file, *args, **kwargs):\n"
+                "    if Path(file).name == 'fc-agent.log':\n"
+                "        raise PermissionError(str(file))\n"
+                "    return real_open(file, *args, **kwargs)\n"
+                "builtins.open = fake_open\n"
+                "from fc.util.logging import init_logging\n"
+                "init_logging(False, Path(sys.argv[1]))\n"
+                "init_logging(False, Path(sys.argv[1]), log_to_console=False)\n"
+            ),
+            str(tmp_path),
+            str(journal_messages),
+        ],
+        capture_output=True,
+        check=False,
+        text=True,
+        env={
+            key: value
+            for key, value in os.environ.items()
+            if key != "JOURNAL_STREAM"
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+    assert result.stderr == ""
+    messages = journal_messages.read_text()
+    assert messages.count("logging-file-not-writable") == 1
+    assert "logging to the journal only" in messages
