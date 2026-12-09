@@ -447,6 +447,8 @@ in
       description = "Report supported Qemu CPU models to the directory.";
 
       wantedBy = [ "multi-user.target" ];
+      requires = [ "network-online.target" ];
+      after = [ "network-online.target" ];
 
       script = ''
         ${cfg.package}/bin/fc-qemu report-host-to-directory
