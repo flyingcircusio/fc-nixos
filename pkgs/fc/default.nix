@@ -54,8 +54,8 @@ rec {
       repo = "fc.qemu";
       # The release tooling didn't upgrade properly so we had to pick a specific
       # commit instead.
-      rev = "0294ca42cc5afecd602fd1c7363c77f19c70dce3";
-      hash = "sha256-eal2zprrJJI2LAZEAV2j3gmWu0TwATH7fvuYf3bo6W4=";
+      rev = "0c2474e950eec55190dff5d600f70f079777b2b8";
+      hash = "sha256-xaKJeNfwtXXycQnYeXG6H0/S5M+zx6HY7ts7bHgOQis=";
     };
     fc-ceph = ceph;
     qemu_ceph = pkgs.qemu-ceph-pacific;

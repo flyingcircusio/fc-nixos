@@ -244,7 +244,10 @@ in
 
       flyingcircus.services.ceph.fc-ceph.enable = true;
 
-      environment.systemPackages = [ cfg.client.package ];
+      environment.systemPackages = [
+        cfg.client.package
+        cephPkgs.deprecated-rbd-locktool
+      ];
 
       boot.kernelModules = [ "rbd" ];
 
