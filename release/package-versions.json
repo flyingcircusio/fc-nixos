@@ -276,9 +276,9 @@
     "version": "19.5.9"
   },
   "gitlab-runner": {
-    "name": "gitlab-runner-19.5.3",
+    "name": "gitlab-runner-19.6.2",
     "pname": "gitlab-runner",
-    "version": "19.5.3"
+    "version": "19.6.2"
   },
   "gitlab-workhorse": {
     "name": "gitlab-workhorse-19.5.9",
@@ -485,19 +485,19 @@
     "version": "0.2.6"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -1032,9 +1032,9 @@
     "version": "7.3"
   },
   "strongswan": {
-    "name": "strongswan-6.1.0",
+    "name": "strongswan-6.2.0",
     "pname": "strongswan",
-    "version": "6.1.0"
+    "version": "6.2.0"
   },
   "subversion": {
     "name": "subversion-1.14.5",
