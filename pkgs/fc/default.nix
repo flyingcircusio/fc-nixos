@@ -54,7 +54,7 @@ rec {
       repo = "fc.qemu";
       # The release tooling didn't upgrade properly so we had to pick a specific
       # commit instead.
-      rev = "cc4f1936e4d179f5332ea1377218abadcbe80ba9";
+      rev = "6778211ca651a3420a83002c22f6642cffbe2cf2";
       hash = "sha256-ynNoRLVBKj3veWys+MSSIvw7NrdEVW55qOdqw+nq/H4=";
     };
     fc-ceph = ceph;
