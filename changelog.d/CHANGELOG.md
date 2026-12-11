@@ -1,3 +1,12 @@
+# Release 2026_053
+
+## NixOS XX.XX platform
+
+- platform: Change TLS certificate check for ACME certificates to only alert when the certificate validity is less than 10 days (warning) or 7 days (critical). (PL-135890)
+  This makes this check effective for 64-day and 45-day certificates, which will be the default for Let's encrypt issued certificates in the future.
+
+
+
 # Release 2026_051
 
 ## Impact
