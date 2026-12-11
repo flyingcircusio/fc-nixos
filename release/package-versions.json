@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.67",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.67"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
