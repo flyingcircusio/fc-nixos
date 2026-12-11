@@ -12,3 +12,4 @@
 | 4 | Accepted | [Use sentence case](0004-use-sentence-case.md) |
 | 5 | Accepted | [Calculate service memory limits from usable service memory](0005-calculate-service-memory-limits-from-usable-service-memory.md) |
 | 6 | Accepted | [Directory API maintenance mode](0006-directory-api-maintenance-mode.md) |
+| 7 | Draft | [Aramaki: prefer application-specific agents per node](0007-aramaki-prefer-application-specific-agents-per-node.md) |
