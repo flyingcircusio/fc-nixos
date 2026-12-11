@@ -42,7 +42,7 @@ import ./make-test-python.nix (
         # We need a lot of RAM specifically if we use the flake finder as due to
         # the amount of operations both Ceph and pytest will pile up memory they
         # can't release between test runs, so this needs to scale.
-        virtualisation.cores = 6;
+        virtualisation.cores = 10;
         virtualisation.writableStore = false;
         virtualisation.useNixStoreImage = true;
         virtualisation.memorySize = 12000;
@@ -164,7 +164,7 @@ import ./make-test-python.nix (
 
                 rm -f /tmp/fc.qemu-report.xml
 
-                pytest -vv --cov-config=/etc/coveragerc --cov-append -c ${testPackage.src}/pytest.ini "$@" | tee /dev/console
+                pytest -n 8 -vv --cov-config=/etc/coveragerc --cov-append -c ${testPackage.src}/pytest.ini "$@" | tee /dev/console
 
                 if ! ${pkgs.gnugrep}/bin/grep -q 'errors="0" failures="0"' /tmp/fc.qemu-report.xml ; then
                   # I've seen weird situations where pytest exited with an error but we exited
