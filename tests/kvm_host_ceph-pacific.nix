@@ -327,7 +327,7 @@ import ./make-test-python.nix (
         flyingcircus.enc.name = "host${toString id}";
         flyingcircus.enc.parameters = {
           location = "test";
-          kvm_net_memory = 2000;
+          kvm_net_memory = 6144;
           resource_group = "test";
           # These are keys/tokens explicitly generated to be public and insecure for
           # testing.
