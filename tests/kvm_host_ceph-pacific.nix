@@ -448,6 +448,11 @@ import ./make-test-python.nix (
         host1.wait_for_unit("nginx", timeout=10)
 
         with subtest("report cpu models"):
+          # The fc-qemu-report-host-to-directory unit already ran at boot
+          # and, if the (fake) directory was reachable by then, cached the
+          # supported flags. An unchanged cache skips the report (and its
+          # log line), so clear it to make this check deterministic.
+          host1.succeed("rm -f /run/qemu.host.flags")
           result = show(host1, "fc-qemu report-host-to-directory")
           assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
           assert "I supported-vm-feature-flags" in result, result
