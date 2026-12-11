@@ -1,3 +1,11 @@
+# Release 2026_053
+
+## NixOS XX.XX platform
+
+- wazuh-agent: update 4.14.5 -> 4.14.11 (PL-135837)
+
+
+
 # Release 2026_052
 
 ## NixOS XX.XX platform
