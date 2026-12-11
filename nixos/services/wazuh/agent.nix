@@ -396,6 +396,9 @@ in
                 cp -f ${cfg.config} ${stateDir}/etc/ossec.conf
                 chown ${cfg.user}:${cfg.group} ${stateDir}/etc/ossec.conf
                 chmod 640 ${stateDir}/etc/ossec.conf
+                cp -f ${cfg.package}/etc/internal_options.conf ${stateDir}/etc/internal_options.conf
+                chown ${cfg.user}:${cfg.group} ${stateDir}/etc/internal_options.conf
+                chmod 640 ${stateDir}/etc/internal_options.conf
 
                 ${lib.optionalString (cfg.agentAuthPassword != null) ''
                   umask 077
