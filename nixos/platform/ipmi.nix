@@ -19,14 +19,26 @@ let
   ipmi_gw = ipmi_interface.gateways.${ipmi_v4_network_cidr};
 
   # The IPMI device is not necessarily available yet when this unit runs during
-  # boot (PL-133838), we do a few retries with exponential backoff to give it
-  # time to come up: 5s, 9s, 17s, 32s, 60s between the six attempts.
-  ipmi_configure_attempts = 6;
+  # boot (PL-133838). Retry with exponential backoff (5s, 10s, 20s, 40s, then
+  # 60s) for about an hour.
+  #
+  # A BMC that the kernel has already found can still be unresponsive for
+  # minutes. ipmitool then blocks in the KCS driver and systemd kills the unit
+  # after TimeoutStartSec without any hint about the failing step, so bound
+  # every ipmitool call and log the step before running it.
+  ipmi_configure_attempts = 60;
   ipmi_configure_retry_delay = 5;
   ipmi_configure_retry_steps = 4;
   ipmi_configure_retry_max_delay = 60;
-  ipmi_configure_attempt_timeout = 30;
-  ipmi_configure_retry_window = 360;
+  ipmi_configure_command_timeout = 5;
+  # Worst case: 9 calls with a 5s timeout plus 6s of sleeps between them.
+  ipmi_configure_attempt_timeout = 90;
+  ipmi_configure_retry_window = 3600;
+
+  ipmi_step = step: cmd: ''
+    echo "ipmi-step: ${step}"
+    ${pkgs.coreutils}/bin/timeout ${toString ipmi_configure_command_timeout} ipmitool ${cmd}
+  '';
 
 in
 {
@@ -105,30 +117,33 @@ in
       };
       startLimitBurst = ipmi_configure_attempts;
       startLimitIntervalSec = ipmi_configure_retry_window;
-      path = [ pkgs.ipmitool ];
+      path = [
+        pkgs.ipmitool
+        pkgs.coreutils
+      ];
       wantedBy = [ "basic.target" ];
       script = ''
-        ipmitool lan set 1 ipsrc static
+        ${ipmi_step "lan-ipsrc" "lan set 1 ipsrc static"}
         sleep 1
-        ipmitool lan set 1 ipaddr ${ipmi_addr}
+        ${ipmi_step "lan-ipaddr" "lan set 1 ipaddr ${ipmi_addr}"}
         sleep 1
-        ipmitool lan set 1 netmask ${ipmi_netmask}
+        ${ipmi_step "lan-netmask" "lan set 1 netmask ${ipmi_netmask}"}
         sleep 1
-        ipmitool lan set 1 defgw ipaddr ${ipmi_gw}
+        ${ipmi_step "lan-defgw" "lan set 1 defgw ipaddr ${ipmi_gw}"}
         sleep 1
-        ipmitool sol set non-volatile-bit-rate 115.2 1
+        ${ipmi_step "sol-non-volatile-bit-rate" "sol set non-volatile-bit-rate 115.2 1"}
         sleep 1
-        ipmitool sol set volatile-bit-rate 115.2 1
+        ${ipmi_step "sol-volatile-bit-rate" "sol set volatile-bit-rate 115.2 1"}
         sleep 1
       ''
       + (lib.optionalString cfg.ipmi.manageAdminUserName ''
-        ipmitool user set name 2 ADMIN
+        ${ipmi_step "user-admin-name" "user set name 2 ADMIN"}
       '')
       + ''
         # See https://serverfault.com/questions/361940/configuring-supermicro-ipmi-to-use-one-of-the-lan-interfaces-instead-of-the-ipmi/677087
         # Ensure BMC is set to failover (SuperMicro only)
-        if ipmitool mc info | grep Supermicro > /dev/null ; then
-          ipmitool raw 0x30 0x70 0x0c 1 2 || true
+        if ${ipmi_step "mc-info" "mc info"} | grep Supermicro > /dev/null ; then
+          ${ipmi_step "supermicro-failover" "raw 0x30 0x70 0x0c 1 2"} || true
         fi
       '';
     };
