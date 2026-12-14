@@ -5,9 +5,9 @@
     "version": "1.6.1"
   },
   "apacheHttpd": {
-    "name": "apache-httpd-2.4.71",
+    "name": "apache-httpd-2.4.72",
     "pname": "apache-httpd",
-    "version": "2.4.71"
+    "version": "2.4.72"
   },
   "asterisk": {
     "name": "asterisk-22.12.0",
@@ -90,14 +90,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-158.0.8127.107",
+    "name": "chromedriver-unwrapped-159.0.8154.58",
     "pname": "chromedriver-unwrapped",
-    "version": "158.0.8127.107"
+    "version": "159.0.8154.58"
   },
   "chromium": {
-    "name": "chromium-158.0.8127.107",
+    "name": "chromium-159.0.8154.58",
     "pname": "chromium",
-    "version": "158.0.8127.107"
+    "version": "159.0.8154.58"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.5",
@@ -231,9 +231,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-161.0.1",
+    "name": "firefox-162.0",
     "pname": "firefox",
-    "version": "161.0.1"
+    "version": "162.0"
   },
   "gcc": {
     "name": "gcc-wrapper-15.3.0",
@@ -256,9 +256,9 @@
     "version": "2.54.0"
   },
   "gitaly": {
-    "name": "gitaly-19.5.9",
+    "name": "gitaly-19.5.10",
     "pname": "gitaly",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "github-runner": {
     "name": "github-runner-2.338.2",
@@ -266,9 +266,9 @@
     "version": "2.338.2"
   },
   "gitlab": {
-    "name": "gitlab-19.5.9",
+    "name": "gitlab-19.5.10",
     "pname": "gitlab",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-container-registry": {
     "name": "gitlab-container-registry-4.43.0",
@@ -276,14 +276,14 @@
     "version": "4.43.0"
   },
   "gitlab-ee": {
-    "name": "gitlab-ee-19.5.9",
+    "name": "gitlab-ee-19.5.10",
     "pname": "gitlab-ee",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-pages": {
-    "name": "gitlab-pages-19.5.9",
+    "name": "gitlab-pages-19.5.10",
     "pname": "gitlab-pages",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-runner": {
     "name": "gitlab-runner-19.5.3",
@@ -291,9 +291,9 @@
     "version": "19.5.3"
   },
   "gitlab-workhorse": {
-    "name": "gitlab-workhorse-19.5.9",
+    "name": "gitlab-workhorse-19.5.10",
     "pname": "gitlab-workhorse",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "glibc": {
     "name": "glibc-2.42-103",
@@ -545,9 +545,9 @@
     "version": "5.14.2"
   },
   "matrix-synapse": {
-    "name": "matrix-synapse-1.165.0",
+    "name": "matrix-synapse-1.167.0",
     "pname": "matrix-synapse",
-    "version": "1.165.0"
+    "version": "1.167.0"
   },
   "mcpp": {
     "name": "mcpp-2.7.2.3",
@@ -585,19 +585,19 @@
     "version": "2.9.1"
   },
   "nginx": {
-    "name": "nginx-1.30.8",
+    "name": "nginx-1.30.9",
     "pname": "nginx",
-    "version": "1.30.8"
+    "version": "1.30.9"
   },
   "nginxMainline": {
-    "name": "nginx-1.31.10",
+    "name": "nginx-1.31.11",
     "pname": "nginx",
-    "version": "1.31.10"
+    "version": "1.31.11"
   },
   "nginxStable": {
-    "name": "nginx-1.30.8",
+    "name": "nginx-1.30.9",
     "pname": "nginx",
-    "version": "1.30.8"
+    "version": "1.30.9"
   },
   "nix": {
     "name": "nix-2.34.9",
@@ -610,9 +610,9 @@
     "version": "24.22.3"
   },
   "nodejs_22": {
-    "name": "nodejs-22.23.5",
+    "name": "nodejs-22.24.0",
     "pname": "nodejs",
-    "version": "22.23.5"
+    "version": "22.24.0"
   },
   "nodejs_24": {
     "name": "nodejs-24.22.3",
@@ -625,9 +625,9 @@
     "version": "4.40"
   },
   "nss_latest": {
-    "name": "nss-3.133",
+    "name": "nss-3.135",
     "pname": "nss",
-    "version": "3.133"
+    "version": "3.135"
   },
   "nvidia-settings": {},
   "nvidia-x11": {},
