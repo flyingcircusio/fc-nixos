@@ -306,9 +306,9 @@
     "version": "1.27.4"
   },
   "grafana": {
-    "name": "grafana-13.3.2",
+    "name": "grafana-13.3.3",
     "pname": "grafana",
-    "version": "13.3.2"
+    "version": "13.3.3"
   },
   "grub2": {
     "name": "grub-2.14",
