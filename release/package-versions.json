@@ -181,9 +181,9 @@
     "version": "2.93"
   },
   "docker": {
-    "name": "docker-29.9.3",
+    "name": "docker-29.10.1",
     "pname": "docker",
-    "version": "29.9.3"
+    "version": "29.10.1"
   },
   "docker-compose": {
     "name": "docker-compose-5.6.1",
@@ -316,9 +316,9 @@
     "version": "1.26.10"
   },
   "grafana": {
-    "name": "grafana-13.0.13",
+    "name": "grafana-13.0.15",
     "pname": "grafana",
-    "version": "13.0.13"
+    "version": "13.0.15"
   },
   "grub2": {
     "name": "grub-2.12.1",
@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.67",
+    "name": "linux-6.18.68",
     "pname": "linux",
-    "version": "6.18.67"
+    "version": "6.18.68"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.67",
+    "name": "linux-6.18.68",
     "pname": "linux",
-    "version": "6.18.67"
+    "version": "6.18.68"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.67",
+    "name": "linux-6.18.68",
     "pname": "linux",
-    "version": "6.18.67"
+    "version": "6.18.68"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -1017,9 +1017,9 @@
     "version": "4.5.1"
   },
   "redis": {
-    "name": "redis-8.8.4",
+    "name": "redis-8.8.6",
     "pname": "redis",
-    "version": "8.8.4"
+    "version": "8.8.6"
   },
   "rich-cli": {
     "name": "rich-cli-1.8.1",
