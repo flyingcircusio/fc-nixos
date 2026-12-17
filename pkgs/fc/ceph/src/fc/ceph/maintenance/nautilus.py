@@ -213,7 +213,7 @@ class MaintenanceTasks(object):
         "MANY_OBJECTS_PER_PG",
     ]
 
-    LOCKTOOL_TIMEOUT_SECS = 30
+    RBDLOCK_TIMEOUT_SECS = 30
     UNLOCK_MAX_RETRIES = 5
 
     def check_cluster_maintenance(self, status: dict) -> bool:
@@ -271,23 +271,41 @@ class MaintenanceTasks(object):
         rpe_statuscode = rpe.ensure()
         return max(volume_statuscode, rpe_statuscode)
 
-    def _ensure_maintenance_volume(self, lock_name: str):
+    def _query_maintenance_lock(
+        self, lock_name: str
+    ) -> tuple[str | None, str | None]:
         try:
-            # fmt: off
-            run.rbd_locktool("-q", "-i", f"rbd/{lock_name}",
-                timeout=self.LOCKTOOL_TIMEOUT_SECS,
+            lockers = run.json.rbd(
+                "lock",
+                "list",
+                f"rbd/{lock_name}",
+                timeout=self.RBDLOCK_TIMEOUT_SECS,
             )
-            # fmt: on
         except subprocess.CalledProcessError:
             run.rbd("create", "--size", "1", f"rbd/{lock_name}")
+            return None, None
+
+        if len(lockers) > 1:
+            raise RuntimeError("cannot handle multiple (shared) locks", lockers)
+
+        if lockers:
+            locker = lockers[0]
+            return locker["id"], locker["locker"]
+        else:
+            return None, None
 
     def lock(self, lock_name: str):
+        hostname = socket.gethostname()
+
         try:
-            self._ensure_maintenance_volume(lock_name)
             # Aquire the maintenance lock
-            run.rbd_locktool(
-                "-l", f"rbd/{lock_name}", timeout=self.LOCKTOOL_TIMEOUT_SECS
-            )
+            tag, _ = self._query_maintenance_lock(lock_name)
+            if tag != hostname:
+                # fmt: off
+                run.rbd("lock", "add", f"rbd/{lock_name}", hostname,
+                    timeout=self.RBDLOCK_TIMEOUT_SECS,
+                )
+                # fmt: on
         # locking can block on a busy cluster, causing the whole agent (and all other
         # agent operations waiting for the global agent lock) to be stuck
         except subprocess.TimeoutExpired:
@@ -331,20 +349,26 @@ class MaintenanceTasks(object):
             sys.exit(75)  # EXIT_TEMPFAIL, fc-agent might retry
 
     def unlock(self, lock_name: str):
+        hostname = socket.gethostname()
         last_exc = None
         for _ in range(self.UNLOCK_MAX_RETRIES):
             try:
-                self._ensure_maintenance_volume(lock_name)
+                tag, locker = self._query_maintenance_lock(lock_name)
+                if not tag:
+                    break
+                if tag != hostname:
+                    break
+
                 # fmt: off
-                run.rbd_locktool("-q", "-u", f"rbd/{lock_name}",
-                    timeout=self.LOCKTOOL_TIMEOUT_SECS,
+                run.rbd("lock", "remove", f"rbd/{lock_name}", hostname, locker,
+                    timeout=self.RBDLOCK_TIMEOUT_SECS,
                 )
                 # fmt: on
             except subprocess.TimeoutExpired as e:
                 print(f"WARNING: Maintenance leave timed out at {e.cmd}.")
                 last_exc = e
                 time.sleep(
-                    self.LOCKTOOL_TIMEOUT_SECS / 5
+                    self.RBDLOCK_TIMEOUT_SECS / 5
                 )  # cooldown time for cluster
                 continue
             break
