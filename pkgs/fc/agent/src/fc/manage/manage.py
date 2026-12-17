@@ -317,7 +317,6 @@ def switch(
                 environment=environment,
                 channel=channel_url,
             )
-            channel_from_url.update_nixos_system_channel()
             channel_to_build = channel_from_url
     else:
         log.warning(
@@ -335,6 +334,7 @@ def switch(
 
     return nixos.switch(
         channel=channel_to_build,
+        update_channel=update_channel,
         specialisation=specialisation,
         lock_dir=lock_dir,
         lazy=lazy,

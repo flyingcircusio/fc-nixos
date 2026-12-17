@@ -14,5 +14,6 @@ branches.
 ### NixOS XX.XX platform
 
 - `fc-manage switch --update-channel` updates the NixOS channel again, so the
-  new channel is persisted for subsequent builds. Since 26.11 the channel was
-  only used for the current build and never written to `nix-channel`. (PL-135905)
+  new channel is persisted for subsequent builds. This is a regression in 26.11
+  that broke manual updates of the channel outside of the maintenance mechanism
+  (PL-135905)
