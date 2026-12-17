@@ -490,6 +490,16 @@ in
             provisioning = grafanaProvisioningPath;
           };
 
+          log = {
+            # statshost-master/statshost-global: silence recurring Grafana warnings/logspam about
+            # an empty app manifest list. Grafana 13.3.x warns twice per minute when the
+            # in-process search manifest watcher lists no app manifests, which is the normal
+            # state on installs without app plugins. Configures `search-manifest-watcher` logger
+            # level to `error`. Caused by upstream: issue grafana/grafana#137058, fixed in Grafana 13.4.
+            # XXX: Remove once we upgrade to Grafana 13.4 or later. (PL-135915)
+            filters = "search-manifest-watcher:error";
+          };
+
           server = {
             http_port = 3001;
             http_addr = "127.0.0.1";
