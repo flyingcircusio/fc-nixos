@@ -64,9 +64,9 @@ class Channel:
         )
         return Channel(log, url, channel_name)
 
-    def load_nixos(self):
+    def update_nixos_system_channel(self):
         self.log.debug(
-            "channel-load-nixos",
+            "channel-update-nixos-system-channel",
             url=self.resolved_url,
             name=self.name,
             environment=self.environment,
@@ -74,7 +74,9 @@ class Channel:
         )
 
         if self.is_local:
-            raise RuntimeError("`load` not applicable for local channels")
+            raise RuntimeError(
+                "`update_nixos_system_channel` not applicable for local channels"
+            )
 
         nixos.update_system_channel(self.resolved_url, self.log)
 
