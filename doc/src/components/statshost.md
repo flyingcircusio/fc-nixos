@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Statshost (Grafana, Prometheus, Loki)
 
 For metric collection and visualization we employ the renowned Alloy -> Prometheus (+ Loki) -> Grafana stack.

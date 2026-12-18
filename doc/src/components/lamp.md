@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # LAMP (Apache/php-fpm)
 
 The LAMP role starts a managed instance of Apache with `php-fpm` that can be

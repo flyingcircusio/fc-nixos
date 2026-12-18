@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Development Host
 
 The `devhost` role is a flexible way to run multiple development deployments

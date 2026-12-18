@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # PostgreSQL
 
 Managed instance of the [PostgreSQL](http://postgresql.org) database server.

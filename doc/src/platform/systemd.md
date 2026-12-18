@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # systemd
 
 Services on NixOS systems are managed by _systemd_. In addition to the unit

@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Webgateway (NGINX, HAProxy)
 
 This role provides a stack of components that enables you to serve a web

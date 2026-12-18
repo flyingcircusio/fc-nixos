@@ -1,8 +1,12 @@
 """Export non-matched ``platform-versions.toml`` revisions from local git into ``src/<ver>/``.
 
 Missing revs or trees fail loudly.
-Prereleases export ``doc/src/**`` verbatim.
-Other versions export ``doc/src/<ver>/**``, apply content fixes, add ``search: exclude`` and a banner, and ensure ``index.md``.
+Only ``*.md`` pages marked ``versioned: true`` in the frontmatter of the
+currently checked-out ``src/`` tree are picked from other branches
+(defaulting to unversioned when omitted).
+Prereleases export those versioned pages verbatim.
+Other versions apply content fixes, add ``search: exclude`` and a banner,
+and ensure ``index.md``.
 Manifest caching skips unchanged entries and prunes stale dirs.
 Run via ``make checkout-versioned-docs``.
 """
@@ -19,10 +23,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import structlog
+from ruamel.yaml import YAML
 
 from tools._cli import DOC_ROOT, REPO_ROOT, configure_cli_logging
 from tools.gen_platform_versions import (
     VersionEntry,
+    is_version_dir,
     load_versions,
 )
 from tools.vcs_backend import (
@@ -30,25 +36,9 @@ from tools.vcs_backend import (
     VcsError,
 )
 
-
-class NamespacedTreeError(Exception):
-    """A non-prerelease revision lacks its ``doc/src/<ver>/`` tree."""
-
-
 log = structlog.get_logger()
 
-MASTER_SUBTREE = Path("doc") / "src"
-
-
-def namespaced_subtree(ver: str) -> Path:
-    """Repo-relative subtree of a non-prerelease version's branch."""
-    return MASTER_SUBTREE / ver
-
-
-def namespaced_include(ver: str) -> str:
-    """Archive include pattern for a non-prerelease version's subtree."""
-    return f"{namespaced_subtree(ver).as_posix()}/**"
-
+_YAML = YAML(typ="safe")
 
 # Manifest lives (hidden) at the src/ root, beside the snapshot dirs.
 MANIFEST_NAME = ".checkout-manifest.json"
@@ -91,19 +81,49 @@ def write_manifest(path: Path, manifest: dict) -> None:
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
-def ensure_namespaced_tree(backend: GitBackend, entry: VersionEntry, ref: str) -> None:
-    """Fail loudly if ref lacks ``doc/src/<ver>/``.
+def is_versioned_page(text: str) -> bool:
+    """Return True if text has YAML frontmatter with ``versioned: true``."""
+    frontmatter, _ = split_frontmatter(text)
+    if not frontmatter:
+        return False
+    inner = frontmatter.removeprefix("---\n").rsplit("---", 1)[0]
+    data = _YAML.load(inner)
+    return isinstance(data, dict) and data.get("versioned") is True
 
-    Non-prerelease revisions must have the namespaced subtree.
-    Falling back to ``doc/src/`` is forbidden.
+
+def collect_versioned_pages(src_root: Path) -> set[str]:
+    """Return ``src_root``-relative POSIX paths of ``*.md`` pages marked ``versioned: true``.
+
+    Top-level snapshot directories (``<NN.NN>/``) are skipped.
     """
-    if backend.has_subtree(ref, namespaced_subtree(entry.ver).as_posix()):
-        return
-    msg = (
-        f"{entry.status} ref {ref[:12]} for {entry.ver} lacks "
-        f"doc/src/{entry.ver}/; point at the sunset move commit."
-    )
-    raise NamespacedTreeError(msg)
+    if not src_root.is_dir():
+        return set()
+    pages: set[str] = set()
+    for page in sorted(src_root.rglob("*.md")):
+        rel = page.relative_to(src_root)
+        if is_version_dir(rel.parts[0]):
+            continue
+        if is_versioned_page(page.read_text(encoding="utf-8")):
+            pages.add(rel.as_posix())
+    return pages
+
+
+def filter_versioned_pages(tree: Path, versioned_pages: set[str]) -> None:
+    """Keep only ``*.md`` files in *tree* whose relative path is in *versioned_pages*.
+
+    Removes unversioned markdown files and any directories left empty.
+    Non-markdown assets (images, etc.) are preserved.
+    """
+    for page in list(tree.rglob("*.md")):
+        if page.relative_to(tree).as_posix() not in versioned_pages:
+            page.unlink()
+    for directory in sorted(
+        (p for p in tree.rglob("*") if p.is_dir()),
+        key=lambda p: len(p.parts),
+        reverse=True,
+    ):
+        if not any(directory.iterdir()):
+            directory.rmdir()
 
 
 def checkout_version(
@@ -111,21 +131,17 @@ def checkout_version(
     src_root: Path,
     entry: VersionEntry,
     ref: str,
+    versioned_pages: set[str],
 ) -> Path:
-    """Export ref's docs as ``src_root/<ver>/``, replacing any prior tree
+    """Export ref's ``doc/src/**`` into ``src_root/<ver>/``, keeping only *versioned_pages*.
 
-    Prereleases export ``doc/src/**``.
-    Other statuses export ``doc/src/<ver>/**`` after checking the subtree.
-    Exported pages land directly under ``src_root/<ver>/``.
+    Replaces any prior ``src_root/<ver>/`` tree.
     """
-    if entry.status == "prerelease":
-        subtree = MASTER_SUBTREE
-    else:
-        ensure_namespaced_tree(backend, entry, ref)
-        subtree = namespaced_subtree(entry.ver)
+    subtree = Path("doc") / "src"
     with tempfile.TemporaryDirectory() as tmp:
         staging = Path(tmp) / "out"
         backend.export_tree(ref, subtree, staging)
+        filter_versioned_pages(staging, versioned_pages)
         target = src_root / entry.ver
         if target.exists():
             shutil.rmtree(target)
@@ -235,11 +251,7 @@ def prune_orphans(src_root: Path, keep: set[str]) -> list[str]:
     if not src_root.is_dir():
         return pruned
     for child in sorted(src_root.iterdir()):
-        if (
-            child.is_dir()
-            and re.fullmatch(r"\d{2}\.\d{2}", child.name)
-            and child.name not in keep
-        ):
+        if child.is_dir() and is_version_dir(child.name) and child.name not in keep:
             shutil.rmtree(child)
             pruned.append(child.name)
             log.info("orphan-pruned", ver=child.name, path=str(child))
@@ -254,32 +266,41 @@ def run_checkout(
     """Run version checkouts and return ``(checked_out, skipped, pruned)`` counts.
 
     The currently check out branch stays the local manual.
-    Other entries are exported as snapshots.
-    All snapshots get content fixes; non-prerelease ones also get search exclusion and a banner.
+    Other entries are exported as snapshots, filtered to pages marked
+    ``versioned: true`` in ``src_root``.
+    Non-prerelease snapshots also get search exclusion and a banner.
     """
     versions = load_versions(versions_path)
     backend = GitBackend(repo)
     current_version = (repo / ".version").read_text().strip()
     entries = [e for e in versions.entries() if e.ver != current_version]
 
+    versioned_pages = collect_versioned_pages(src_root)
+    sorted_versioned = sorted(versioned_pages)
+
     manifest_path = src_root / MANIFEST_NAME
     manifest = load_manifest(manifest_path)
     fingerprint = tool_fingerprint()
     recorded: dict = manifest.get("versions", {})
     same_tool = manifest.get("tool_sha256") == fingerprint
+    same_pages = manifest.get("versioned_pages") == sorted_versioned
 
-    result = {"tool_sha256": fingerprint, "versions": {}}
+    result = {
+        "tool_sha256": fingerprint,
+        "versioned_pages": sorted_versioned,
+        "versions": {},
+    }
     checked = skipped = 0
 
     for entry in entries:
         assert entry.ref
         ref = backend.resolve_ref(entry.ref)
-        if same_tool and recorded.get(entry.ver, {}).get("ref") == ref:
+        if same_tool and same_pages and recorded.get(entry.ver, {}).get("ref") == ref:
             log.info("checkout-skipped", ver=entry.ver, ref=ref[:12])
             skipped += 1
             result["versions"][entry.ver] = {"ref": ref}
             continue
-        tree = checkout_version(backend, src_root, entry, ref)
+        tree = checkout_version(backend, src_root, entry, ref, versioned_pages)
         log.info("checkout-placed", ver=entry.ver, ref=ref[:12], path=str(tree))
         if entry.status != "prerelease":
             ensure_version_index(tree, entry.ver)

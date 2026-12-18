@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Base environment
 
 The base installation includes various packages that generally help with

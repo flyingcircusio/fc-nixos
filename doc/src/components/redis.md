@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Redis
 
 This role installs the [Redis](https://redis.io) in-memory data structure store

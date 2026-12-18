@@ -1,5 +1,5 @@
 ---
-global_sync_id: "v1"
+versioned: true
 ---
 
 % last review: 2026-05-07

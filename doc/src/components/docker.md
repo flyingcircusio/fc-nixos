@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Docker
 
 Runs a [Docker](http://docker.com) daemon to use containers for application

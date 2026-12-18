@@ -8,8 +8,8 @@ placement pipeline's content-fix wiring on a minimal hg fixture.
 """
 
 from __future__ import annotations
-import subprocess
 
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -20,9 +20,11 @@ from tools.checkout_versioned_docs import (
     MANIFEST_NAME,
     STATUS_CLAUSE,
     banner,
+    collect_versioned_pages,
+    filter_versioned_pages,
     frontmatter_with_search_exclude,
+    is_versioned_page,
     load_manifest,
-    namespaced_include,
     process_snapshot,
     run_checkout,
     split_frontmatter,
@@ -71,9 +73,55 @@ def test_search_exclude_left_alone_when_present() -> None:
     assert frontmatter_with_search_exclude(text) == text
 
 
-def test_namespaced_include_pattern() -> None:
-    """Non-prerelease snapshots archive only the version's own subtree."""
-    assert namespaced_include("25.11") == "doc/src/25.11/**"
+def test_is_versioned_page_defaults_false() -> None:
+    """Missing frontmatter, missing key, false, or non-bool values all default to False."""
+    assert not is_versioned_page("# page\n")
+    assert not is_versioned_page("---\ntitle: T\n---\n# page\n")
+    assert not is_versioned_page("---\nversioned: false\n---\n# page\n")
+    assert not is_versioned_page('---\nversioned: "true"\n---\n# page\n')
+    assert not is_versioned_page("---\n---\n# page\n")
+
+
+def test_is_versioned_page_true() -> None:
+    """Explicit ``versioned: true`` in YAML frontmatter returns True."""
+    assert is_versioned_page("---\nversioned: true\n---\n# page\n")
+    assert is_versioned_page("---\ntitle: T\nversioned: true\n---")
+
+
+def test_collect_versioned_pages_skips_snapshots(tmp_path: Path) -> None:
+    """Only ``*.md`` with ``versioned: true`` outside ``<NN.NN>/`` are collected."""
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "unversioned.md").write_text("# nope\n")
+    (src / "explicit-false.md").write_text("---\nversioned: false\n---\n# nope\n")
+    (src / "components").mkdir()
+    (src / "components" / "pg.md").write_text("---\nversioned: true\n---\n# pg\n")
+    # Snapshot dir must be ignored even if a page inside has versioned: true
+    (src / "25.11").mkdir()
+    (src / "25.11" / "old.md").write_text("---\nversioned: true\n---\n# old\n")
+
+    assert collect_versioned_pages(src) == {"components/pg.md"}
+
+
+def test_filter_versioned_pages_keeps_assets_and_prunes_empty_dirs(
+    tmp_path: Path,
+) -> None:
+    """Unversioned markdown is deleted, empty dirs pruned, non-md assets kept."""
+    tree = tmp_path / "tree"
+    (tree / "components").mkdir(parents=True)
+    (tree / "components" / "pg.md").write_text("# pg\n")
+    (tree / "components" / "redis.md").write_text("# redis\n")
+    (tree / "platform").mkdir()
+    (tree / "platform" / "users.md").write_text("# users\n")
+    (tree / "images").mkdir()
+    (tree / "images" / "logo.png").write_bytes(b"PNG")
+
+    filter_versioned_pages(tree, {"components/pg.md"})
+
+    assert (tree / "components" / "pg.md").is_file()
+    assert not (tree / "components" / "redis.md").exists()
+    assert not (tree / "platform").exists()
+    assert (tree / "images" / "logo.png").is_file()
 
 
 def test_manifest_round_trip(tmp_path: Path) -> None:
@@ -183,13 +231,13 @@ OLD_BANNER_PAGE = (
 def wired(tmp_path: Path) -> tuple[Path, Path, Path]:
     """(repo, src_root, versions): current 26.05 ACTIVE, sunsetting 25.11.
 
-    Both bookmarks sit on the same changeset, whose doc/src/25.11/ tree
-    carries a page with the old fetch-era banner and a dead split-era
-    link.
+    Both branches sit on the same commit, whose ``doc/src/`` tree
+    carries ``legacy.md``. The checked-out ``src_root`` marks
+    ``legacy.md`` as ``versioned: true``.
     """
     repo = tmp_path / "repo"
-    ns = repo / "doc" / "src" / "25.11"
-    ns.mkdir(parents=True)
+    branch_src = repo / "doc" / "src"
+    branch_src.mkdir(parents=True)
     remote_repo = tmp_path / "remote.git"
     subprocess.run(
         ["git", "init", "--bare", remote_repo],
@@ -199,9 +247,9 @@ def wired(tmp_path: Path) -> tuple[Path, Path, Path]:
     )
     git(repo, "init")
     git(repo, "remote", "add", "origin", str(remote_repo))
-    (ns / "legacy.md").write_text(OLD_BANNER_PAGE)
+    (branch_src / "legacy.md").write_text(OLD_BANNER_PAGE)
     git(repo, "add", "-A")
-    git(repo, "commit", "-m", "namespaced 25.11 tree")
+    git(repo, "commit", "-m", "25.11 doc/src tree")
     git(repo, "branch", "fc-25.11-production")
     git(repo, "branch", "fc-26.05-production")
     git(repo, "checkout", "fc-26.05-production")
@@ -210,6 +258,7 @@ def wired(tmp_path: Path) -> tuple[Path, Path, Path]:
 
     src = tmp_path / "doc" / "src"
     src.mkdir(parents=True)
+    (src / "legacy.md").write_text("---\nversioned: true\n---\n# current\n")
     (repo / ".version").write_text("26.05")
     versions = tmp_path / "doc" / "platform-versions.toml"
     versions.write_text(

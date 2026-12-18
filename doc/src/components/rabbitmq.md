@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # RabbitMQ
 
 A managed instance of the [RabbitMQ](http://rabbitmq.com) message broker in the latest version provided by NixOS which is 4.0 at the moment.

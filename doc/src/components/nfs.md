@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # NFS
 
 Maintains a NFS share to access a data pool from multiple VMs. The NFS share is

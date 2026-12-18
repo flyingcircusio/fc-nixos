@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Kubernetes Cluster (k3s)
 
 !!! note

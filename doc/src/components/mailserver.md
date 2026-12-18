@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Mail server
 
 The role `mailserver` installs a complete mail server for incoming and outgoing mail.

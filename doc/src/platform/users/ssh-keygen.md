@@ -1,10 +1,8 @@
 ---
-global_sync_id: "v1"
-search:
-  exclude: true
+versioned: true
 ---
 
-# Generating SSH keys { #ssh-keygen }
+# Generating SSH keys
 
 Flying Circus machines can be accessed via SSH using your Flying Circus
 account.

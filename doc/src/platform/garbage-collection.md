@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Garbage collection & fc-userscan { #nixos-gc-fc-userscan }
 
 *fc-userscan* protects installed packages from garbage collection that are not

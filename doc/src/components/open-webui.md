@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Open WebUI
 
 Managed instance of the [Open WebUI](https://openwebui.com/) LLM interface. It automatically integrates with the *Flying Circus AI services*.

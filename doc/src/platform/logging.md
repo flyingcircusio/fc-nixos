@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Logging
 
 ![](../images/logging250.png)
