@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # MySQL
 
 This component sets up a managed instance of the MySQL database server.

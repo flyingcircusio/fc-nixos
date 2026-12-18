@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # MongoDB
 
 Managed instance of [MongoDB](https://www.mongodb.com).

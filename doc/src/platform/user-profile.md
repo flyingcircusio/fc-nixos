@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # User Package Management { #nixos-user-package-management }
 
 NixOS allows users to manage packages independently from the base system.

@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Release notes – 26.11
 
 Here you find information about changes compared to the previous platform

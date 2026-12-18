@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # External network gateway
 
 The external network gateway (external_net) role provides connectivity between

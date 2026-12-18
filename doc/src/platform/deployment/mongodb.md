@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # How to deploy a MongoDB
 
 By default, it's recommended to use the MongoDB packages provided by upstream NixOS.

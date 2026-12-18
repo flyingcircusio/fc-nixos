@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # GitLab
 
 Managed instance of [GitLab](https://gitlab.com/about), an end-to-end code forge, built-in version control, issue tracking, code review, CI/CD, and more.

@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Firewall
 
 On NixOS, our general firewall rules apply with a slight deviation:

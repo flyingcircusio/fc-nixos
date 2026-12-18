@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Monitoring { #nixos-monitoring }
 
 NixOS machines are monitored by [Sensu Core](https://sensu.io) (1.x) with various plugins.

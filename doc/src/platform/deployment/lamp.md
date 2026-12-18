@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # How to set up a LAMP stack
 
 The Flying Circus platform provides components which can be used to set up an environment for operating PHP applications. The configuration *can* be automated with deployment tools of course, but this is not part of this tutorial.
