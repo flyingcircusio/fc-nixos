@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Cron
 
 NixOS generally uses `systemd` which provides "Timers" as a replacement for

@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # FerretDB
 
 !!! note

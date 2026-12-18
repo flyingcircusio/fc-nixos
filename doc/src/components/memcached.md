@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Memcached
 
 This role installs the [Memcached](https://memcached.org) memory object caching

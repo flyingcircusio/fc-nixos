@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Vinyl Cache (Webproxy)
 
 This role provides Vinyl Cache, the high-performance HTTP accelerator, in the latest version provided by NixOS, which is 9 at the moment.

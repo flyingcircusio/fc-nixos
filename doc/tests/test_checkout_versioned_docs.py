@@ -15,13 +15,10 @@ from tools import checkout_versioned_docs as cot
 def project(tmp_path: Path) -> tuple[Path, Path, Path]:
     """(repo, doc-src-dir, versions-file).
 
-    repo history:
-      r1 -- fc-26.05-production (stable, ACTIVE): tree namespaced
-            at doc/src/26.05/** (postgresql v1, only-old)
-      r2 -- fc-25.11-production (sunsetting source): tree namespaced
-            at doc/src/25.11/** only
-      r3 -- fc-26.11-dev (prerelease source): fresh doc/src/** with
-            postgresql v2 and platform/users
+    repo history (all branches use ``doc/src/**``):
+      r1 -- fc-26.05-production (stable, ACTIVE): postgresql v1, only-old, broken
+      r2 -- fc-25.11-production (sunsetting source): postgresql v1, only-old, broken
+      r3 -- fc-26.11-dev (prerelease source): postgresql v2, platform/users
     """
     remote_repo = tmp_path / "remote.git"
     repo = tmp_path / "repo"
@@ -36,10 +33,9 @@ def project(tmp_path: Path) -> tuple[Path, Path, Path]:
     git(repo, "init")
     git(repo, "remote", "add", "origin", str(remote_repo))
 
-    legacy = src / "26.05"
-    put(legacy, "index.md")
-    put(legacy, "components/postgresql.md", "# postgresql v1\n")
-    put(legacy, "only-old.md")
+    put(src, "index.md")
+    put(src, "components/postgresql.md", "# postgresql v1\n")
+    put(src, "only-old.md")
     broken = (
         "# broken\n"
         "\n"
@@ -51,25 +47,20 @@ def project(tmp_path: Path) -> tuple[Path, Path, Path]:
         "See [local](../platform/fc-26.05-production/local.md#nixos-local)"
         " for details.\n"
     )
-    put(legacy, "components/broken.md", broken)
+    put(src, "components/broken.md", broken)
     (repo / ".version").write_text("26.05")
     git(repo, "add", "-A")
-    git(repo, "commit", "-m", "26.05 tree namespaced at doc/src/26.05/**")
+    git(repo, "commit", "-m", "26.05 doc/src tree")
     git(repo, "branch", "fc-26.05-production")
     git(repo, "push", "origin", "fc-26.05-production")
 
-    # The 25.11 branch carries its own namespaced tree: a plain dir
-    # rename + staging all changes. Unlike `hg commit`, `git commit` does
-    # not move unrelated branches, so we pin each branch to its commit.
-    (src / "26.05").rename(src / "25.11")
     (repo / ".version").write_text("25.11")
     git(repo, "add", "-A")
-    git(repo, "commit", "-m", "25.11 tree namespaced at doc/src/25.11/**")
+    git(repo, "commit", "-m", "25.11 doc/src tree")
     git(repo, "branch", "fc-25.11-production")
     git(repo, "push", "origin", "fc-25.11-production")
 
-    # Dev branch replaces the namespaced tree with its own doc/src/**.
-    shutil.rmtree(src / "25.11")
+    shutil.rmtree(src)
     put(src, "index.md")
     put(src, "components/postgresql.md", "# postgresql v2\n")
     put(src, "platform/users.md")
@@ -84,9 +75,19 @@ def project(tmp_path: Path) -> tuple[Path, Path, Path]:
 
     doc = tmp_path / "doc"
     doc_src = doc / "src"
-    put(doc_src, "index.md")
-    put(doc_src, "components/postgresql.md", "# local stable\n")
+    put(doc_src, "index.md", "---\nversioned: true\n---\n# index\n")
+    put(
+        doc_src,
+        "components/postgresql.md",
+        "---\nversioned: true\n---\n# local stable\n",
+    )
+    put(
+        doc_src,
+        "components/broken.md",
+        "---\nversioned: true\n---\n# local broken\n",
+    )
     put(doc_src, "components/redis.md")
+    put(doc_src, "platform/users.md", "---\nversioned: false\n---\n# local users\n")
     versions = doc / "platform-versions.toml"
     versions.write_text(TOML)
     return repo, doc_src, versions
@@ -114,15 +115,15 @@ def manifest_of(project: tuple[Path, Path, Path]) -> dict:
 def test_places_snapshots_from_bookmarks(
     project: tuple[Path, Path, Path],
 ) -> None:
-    """26.11 carries r2 content, 25.11 carries r1 content."""
+    """26.11 carries r3 content, 25.11 carries r2 content, filtered by versioned: true."""
     _, doc_src, _ = project
     assert run(project) == 0
 
-    assert (doc_src / "26.11" / "platform" / "users.md").is_file()
     assert (doc_src / "26.11" / "components" / "postgresql.md").read_text() == (
         "# postgresql v2\n"
     )
-    assert not (doc_src / "25.11" / "platform" / "users.md").exists()
+    assert not (doc_src / "26.11" / "platform" / "users.md").exists()
+    assert not (doc_src / "25.11" / "only-old.md").exists()
     assert (
         "# postgresql v1"
         in (doc_src / "25.11" / "components" / "postgresql.md").read_text()
@@ -159,13 +160,12 @@ def test_sunsetting_pages_get_frontmatter_and_banner(
 def test_slimmed_snapshot_gets_index_stub(
     project: tuple[Path, Path, Path],
 ) -> None:
-    """A slimmed branch tree without index.md places a minimal stub,
-    annotated like every snapshot page (frontmatter + banner): the
-    version root URL /<ver>/ -- the payload's index entry and the
-    switcher's root page -- must serve."""
+    """A branch tree without index.md (or when index.md is unversioned) places
+    a minimal stub, annotated like every snapshot page (frontmatter + banner):
+    the version root URL /<ver>/ must serve."""
     repo, doc_src, _ = project
     git(repo, "checkout", "fc-25.11-production")
-    git(repo, "rm", "doc/src/25.11/index.md")
+    git(repo, "rm", "doc/src/index.md")
     git(repo, "commit", "-m", "slim 25.11 tree (drop index.md)")
     git(repo, "push", "origin", "fc-25.11-production")
     git(repo, "checkout", "fc-26.05-production")
@@ -185,13 +185,13 @@ def test_slimmed_snapshot_gets_index_stub(
 def test_banner_without_counterpart_links_manual_index(
     project: tuple[Path, Path, Path],
 ) -> None:
-    """A page without a stable counterpart links the manual index instead."""
+    """A stubbed snapshot page without a stable counterpart links the manual index."""
     _, doc_src, _ = project
+    (doc_src / "index.md").unlink()
     assert run(project) == 0
 
-    text = (doc_src / "25.11" / "only-old.md").read_text()
+    text = (doc_src / "25.11" / "index.md").read_text()
     assert "[26.05 manual](../index.md)" in text
-    assert "only-old" not in text.split("\n\n", 1)[0].replace("!!! warning", "")
 
 
 def test_prerelease_pages_stay_untouched(
@@ -238,7 +238,7 @@ def test_missing_bookmark_fails_loudly(
     project: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
 ) -> None:
     """An unresolvable rev exits 1, names the rev, hints to pull."""
-    _repo, doc_src, versions = project
+    _repo, _doc_src, versions = project
     versions.write_text(
         TOML + '\n[[sunsetting]]\nver = "25.05"\nref = "fc-25.05-production"\n'
     )
@@ -281,31 +281,29 @@ def test_module_invocation_via_python_m(
     assert (doc_src / "26.11").is_dir()
 
 
-def test_partial_move_excludes_stray_files(
+def test_unversioned_pages_are_not_picked(
     project: tuple[Path, Path, Path],
 ) -> None:
-    """Stray files outside doc/src/25.11/ at the sunset rev are ignored.
-
-    A partial (or sloppily managed) sunset move may leave tracked files
-    directly in doc/src/** -- the namespaced export must not pick them
-    up, and the placement must not degrade into a whole-tree export.
-    """
-    repo, doc_src, versions = project
-    git(repo, "checkout", "-b", "fc-25.11-partial", "fc-25.11-production")
-    put(repo / "doc" / "src", "stray.md", "# stray, outside the namespace\n")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-m", "partial move: stray file in doc/src/")
-    git(repo, "push", "origin", "fc-25.11-partial")
-    # Check the stable branch out again: the checkout above moved HEAD,
-    # and the tool derives the local manual from the checked-out branch.
-    git(repo, "checkout", "fc-26.05-production")
-    # surgery above deactivated the bookmark the tool now requires
-    versions.write_text(TOML.replace("fc-25.11-production", "fc-25.11-partial"))
-
+    """Pages without ``versioned: true`` in doc_src are not picked from branches."""
+    _, doc_src, _ = project
     assert run(project) == 0
-    assert (doc_src / "25.11" / "components" / "postgresql.md").is_file()
-    assert not (doc_src / "25.11" / "stray.md").exists()
-    assert not (doc_src / "25.11" / "25.11").exists()
+
+    assert not (doc_src / "25.11" / "only-old.md").exists()
+    assert not (doc_src / "26.11" / "platform" / "users.md").exists()
+    assert not (doc_src / "26.11" / "platform").exists()
+
+
+def test_versioned_frontmatter_change_invalidates_cache(
+    project: tuple[Path, Path, Path],
+) -> None:
+    """Marking a page ``versioned: true`` in doc_src triggers re-placement."""
+    _, doc_src, _ = project
+    assert run(project) == 0
+    assert not (doc_src / "26.11" / "platform" / "users.md").exists()
+
+    put(doc_src, "platform/users.md", "---\nversioned: true\n---\n# local users\n")
+    assert run(project) == 0
+    assert (doc_src / "26.11" / "platform" / "users.md").is_file()
 
 
 def test_active_prerelease_builds_its_manual(
@@ -313,9 +311,9 @@ def test_active_prerelease_builds_its_manual(
 ) -> None:
     """Active bookmark = prerelease: no self-copy, all others pulled.
 
-    The local tree IS the 26.11 manual; 26.05 arrives as a whole-tree
-    snapshot from r1, 25.11 namespaced from r2, and the sunsetting
-    banner points at the MATCHED version (26.11).
+    The local tree IS the 26.11 manual; 26.05 and 25.11 arrive from
+    their ``doc/src/`` trees filtered to ``versioned: true`` pages, and
+    the sunsetting banner points at the MATCHED version (26.11).
     """
     repo, doc_src, _ = project
     git(repo, "checkout", "fc-26.11-dev")
@@ -327,9 +325,7 @@ def test_active_prerelease_builds_its_manual(
         "# postgresql v1"
         in (doc_src / "26.05" / "components" / "postgresql.md").read_text()
     )
-    assert (doc_src / "26.05" / "only-old.md").is_file()
-    assert not (doc_src / "26.05" / "25.11").exists()
-    assert not (doc_src / "26.05" / "26.05").exists()
+    assert not (doc_src / "26.05" / "only-old.md").exists()
     assert (
         "# postgresql v1"
         in (doc_src / "25.11" / "components" / "postgresql.md").read_text()
@@ -337,21 +333,6 @@ def test_active_prerelease_builds_its_manual(
     assert set(manifest_of(project)["versions"]) == {"26.05", "25.11"}
     text = (doc_src / "25.11" / "components" / "postgresql.md").read_text()
     assert "[26.11 version]" in text
-
-
-def test_non_matched_stable_requires_namespaced_tree(
-    project: tuple[Path, Path, Path], capsys: pytest.CaptureFixture[str]
-) -> None:
-    """A non-matched [stable] without doc/src/<ver>/: exit 1, no whole
-    tree. Pointing stable at the dev bookmark (whole doc/src/** only)
-    must fail loudly instead of nesting or duplicating the tree."""
-    repo, doc_src, versions = project
-    versions.write_text(TOML.replace("fc-26.05-production", "fc-26.11-dev"))
-    git(repo, "checkout", "fc-25.11-production")  # matched = sunsetting 25.11
-
-    with pytest.raises(Exception):  # noqa: B017
-        assert run(project) == 1
-    assert not (doc_src / "26.05").exists()
 
 
 def test_old_stable_snapshot_gets_banner_and_exclude(
@@ -367,7 +348,7 @@ def test_old_stable_snapshot_gets_banner_and_exclude(
     text = (doc_src / "26.05" / "components" / "broken.md").read_text()
     assert text.startswith("---\n")
     assert "exclude: true" in text.split("!!! warning", 1)[0]
-    assert "[26.11 manual]" in text
+    assert "[26.11 version](../../components/broken.md)" in text
     assert "is in sunsetting" not in text
 
 

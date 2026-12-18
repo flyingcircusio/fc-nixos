@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Matomo
 
 Managed instance of [Matomo](https://matomo.org), a real-time Web analytics application. By default, we use the the latest LTS version provided by NixOS which is 5.x.x.

@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Slurm Workload Manager
 
 !!! note

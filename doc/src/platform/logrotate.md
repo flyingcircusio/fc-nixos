@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Custom Logrotate Configuration { #nixos-logrotate }
 
 logrotate is enabled on this machine and the service is automatically enabled for all service users.

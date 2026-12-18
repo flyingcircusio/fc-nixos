@@ -1,7 +1,3 @@
----
-global_sync_id: "v1"
----
-
 # Philosophy
 
 The Flying Circus is a managed, agile platform for hosting individual web

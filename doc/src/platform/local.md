@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # Local Configuration
 
 You can customize the system's configuration for managed components with

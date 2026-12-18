@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # MariaDB
 
 This component sets up a managed instance of the MariaDB database server.

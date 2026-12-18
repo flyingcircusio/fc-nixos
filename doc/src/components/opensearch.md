@@ -1,3 +1,7 @@
+---
+versioned: true
+---
+
 # OpenSearch
 
 Managed instance of [OpenSearch](https://opensearch.org) in version 3.5.x.
