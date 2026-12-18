@@ -306,6 +306,27 @@ def test_versioned_frontmatter_change_invalidates_cache(
     assert (doc_src / "26.11" / "platform" / "users.md").is_file()
 
 
+def test_unversioned_links_rewritten_in_snapshots(
+    project: tuple[Path, Path, Path],
+) -> None:
+    """Relative .md links to non-versioned pages are rewritten out of <ver>/."""
+    repo, doc_src, _ = project
+    git(repo, "checkout", "fc-25.11-production")
+    put(
+        repo / "doc" / "src",
+        "components/postgresql.md",
+        "# postgresql v1\n\nSee [connecting](../infrastructure/connecting.md#foo).\n",
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "add relative link in 25.11")
+    git(repo, "push", "origin", "fc-25.11-production")
+    git(repo, "checkout", "fc-26.05-production")
+
+    assert run(project) == 0
+    text = (doc_src / "25.11" / "components" / "postgresql.md").read_text()
+    assert "[connecting](../../infrastructure/connecting.md#foo)" in text
+
+
 def test_active_prerelease_builds_its_manual(
     project: tuple[Path, Path, Path],
 ) -> None:

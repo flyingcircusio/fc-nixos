@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import shutil
 import tempfile
@@ -126,6 +127,92 @@ def filter_versioned_pages(tree: Path, versioned_pages: set[str]) -> None:
             directory.rmdir()
 
 
+# Matches fenced code blocks, inline code spans, or non-image markdown links
+# so link rewriting skips code examples and image references.
+_LINK_OR_CODE_RE = re.compile(
+    r"(?m)^[ \t]*(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*(?:`{3,}|~{3,})[ \t]*$"
+    r"|`+[^`\n]+`+"
+    r"|(?<!!)\[(?P<label>[^\]]*)\]\((?P<dest>[^)\n]+)\)"
+)
+
+_URI_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+
+
+def _rewrite_link_target(
+    dest: str, page_dir: str, ver: str, versioned_pages: set[str]
+) -> str:
+    """Rewrite a markdown link destination if it targets a non-versioned ``.md`` page."""
+    stripped = dest.strip()
+    if not stripped:
+        return dest
+
+    # Preserve optional title: `path.md#frag "title"`
+    parts = stripped.split(None, 1)
+    url = parts[0]
+    title_suffix = f" {parts[1]}" if len(parts) > 1 else ""
+
+    if url.startswith(("#", "/")) or _URI_SCHEME_RE.match(url):
+        return dest
+
+    # Split query/fragment from the file path
+    path_part = url
+    suffix = ""
+    for sep in ("?", "#"):
+        if sep in path_part:
+            idx = path_part.index(sep)
+            suffix = path_part[idx:] + suffix
+            path_part = path_part[:idx]
+
+    if not path_part.endswith(".md"):
+        return dest
+
+    resolved = posixpath.normpath(
+        posixpath.join(page_dir, path_part) if page_dir != "." else path_part
+    )
+    if resolved == ".." or resolved.startswith("../"):
+        return dest
+    if resolved in versioned_pages:
+        return dest
+
+    start = posixpath.join(ver, page_dir) if page_dir != "." else ver
+    new_path = posixpath.relpath(resolved, start=start)
+    return f"{new_path}{suffix}{title_suffix}"
+
+
+def rewrite_unversioned_links(
+    text: str, page_rel: Path, ver: str, versioned_pages: set[str]
+) -> str:
+    """Rewrite relative ``.md`` links to non-versioned pages out of ``<ver>/``."""
+    frontmatter, body = split_frontmatter(text)
+    page_dir = page_rel.parent.as_posix()
+
+    def _replace(match: re.Match[str]) -> str:
+        dest = match.group("dest")
+        if dest is None:
+            return match.group(0)
+        new_dest = _rewrite_link_target(dest, page_dir, ver, versioned_pages)
+        if new_dest == dest:
+            return match.group(0)
+        return f"[{match.group('label')}]({new_dest})"
+
+    return frontmatter + _LINK_OR_CODE_RE.sub(_replace, body)
+
+
+def fix_snapshot_links(tree: Path, ver: str, versioned_pages: set[str]) -> int:
+    """Rewrite relative links to non-versioned pages across *tree*."""
+    fixed = 0
+    for page in sorted(tree.rglob("*.md")):
+        page_rel = page.relative_to(tree)
+        original = page.read_text(encoding="utf-8")
+        updated = rewrite_unversioned_links(original, page_rel, ver, versioned_pages)
+        if updated != original:
+            page.write_text(updated, encoding="utf-8")
+            fixed += 1
+    if fixed:
+        log.info("snapshot-links-fixed", ver=ver, pages=fixed)
+    return fixed
+
+
 def checkout_version(
     backend: GitBackend,
     src_root: Path,
@@ -135,6 +222,8 @@ def checkout_version(
 ) -> Path:
     """Export ref's ``doc/src/**`` into ``src_root/<ver>/``, keeping only *versioned_pages*.
 
+    Rewrites relative links to non-versioned pages so they resolve against
+    ``src_root/`` instead of ``src_root/<ver>/``.
     Replaces any prior ``src_root/<ver>/`` tree.
     """
     subtree = Path("doc") / "src"
@@ -142,6 +231,7 @@ def checkout_version(
         staging = Path(tmp) / "out"
         backend.export_tree(ref, subtree, staging)
         filter_versioned_pages(staging, versioned_pages)
+        fix_snapshot_links(staging, entry.ver, versioned_pages)
         target = src_root / entry.ver
         if target.exists():
             shutil.rmtree(target)

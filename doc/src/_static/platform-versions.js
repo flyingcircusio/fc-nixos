@@ -23,6 +23,126 @@ window.PLATFORM_VERSIONS = {
     "": [
       "26.05",
       "25.11"
+    ],
+    "components/devhost": [
+      "26.05"
+    ],
+    "components/docker": [
+      "26.05"
+    ],
+    "components/external_net": [
+      "26.05"
+    ],
+    "components/ferretdb": [
+      "26.05"
+    ],
+    "components/gitlab": [
+      "26.05"
+    ],
+    "components/kubernetes": [
+      "26.05"
+    ],
+    "components/lamp": [
+      "26.05"
+    ],
+    "components/mailserver": [
+      "26.05"
+    ],
+    "components/mailstub": [
+      "26.05"
+    ],
+    "components/mariadb": [
+      "26.05"
+    ],
+    "components/matomo": [
+      "26.05"
+    ],
+    "components/memcached": [
+      "26.05"
+    ],
+    "components/mongodb": [
+      "26.05"
+    ],
+    "components/mysql": [
+      "26.05"
+    ],
+    "components/nfs": [
+      "26.05"
+    ],
+    "components/open-webui": [
+      "26.05"
+    ],
+    "components/opensearch": [
+      "26.05"
+    ],
+    "components/postgresql": [
+      "26.05"
+    ],
+    "components/rabbitmq": [
+      "26.05"
+    ],
+    "components/redis": [
+      "26.05"
+    ],
+    "components/slurm": [
+      "26.05"
+    ],
+    "components/statshost": [
+      "26.05"
+    ],
+    "components/webgateway": [
+      "26.05"
+    ],
+    "components/webproxy": [
+      "26.05"
+    ],
+    "platform/base": [
+      "26.05"
+    ],
+    "platform/cron": [
+      "26.05"
+    ],
+    "platform/deployment/lamp": [
+      "26.05"
+    ],
+    "platform/deployment/mongodb": [
+      "26.05"
+    ],
+    "platform/firewall": [
+      "26.05"
+    ],
+    "platform/garbage-collection": [
+      "26.05"
+    ],
+    "platform/local": [
+      "26.05"
+    ],
+    "platform/logging": [
+      "26.05"
+    ],
+    "platform/logrotate": [
+      "26.05"
+    ],
+    "platform/maintenance": [
+      "26.05"
+    ],
+    "platform/monitoring": [
+      "26.05"
+    ],
+    "platform/systemd": [
+      "26.05"
+    ],
+    "platform/user-profile": [
+      "26.05"
+    ],
+    "platform/users": [
+      "26.05"
+    ],
+    "platform/users/ssh-keygen": [
+      "26.05"
+    ],
+    "releases": [
+      "26.05"
     ]
   }
 };

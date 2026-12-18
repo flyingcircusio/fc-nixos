@@ -26,6 +26,7 @@ from tools.checkout_versioned_docs import (
     is_versioned_page,
     load_manifest,
     process_snapshot,
+    rewrite_unversioned_links,
     run_checkout,
     split_frontmatter,
     write_manifest,
@@ -122,6 +123,49 @@ def test_filter_versioned_pages_keeps_assets_and_prunes_empty_dirs(
     assert not (tree / "components" / "redis.md").exists()
     assert not (tree / "platform").exists()
     assert (tree / "images" / "logo.png").is_file()
+
+
+def test_rewrite_unversioned_links() -> None:
+    """Relative .md links to non-versioned pages are shifted out of <ver>/."""
+    versioned = {"components/postgresql.md", "components/mariadb.md"}
+    text = (
+        "---\n"
+        "title: PostgreSQL\n"
+        "---\n"
+        "See [connecting](../infrastructure/connecting.md#foo),\n"
+        "[redis](redis.md),\n"
+        '[mariadb](mariadb.md#bar "MariaDB"),\n'
+        "[external](https://example.com/a.md#b),\n"
+        "[anchor](#local),\n"
+        "![diagram](../images/pg.png),\n"
+        "`[inline](../infrastructure/connecting.md#foo)`,\n"
+        "and:\n"
+        "```markdown\n"
+        "[fenced](../infrastructure/connecting.md#foo)\n"
+        "```\n"
+    )
+    rewritten = rewrite_unversioned_links(
+        text, Path("components/postgresql.md"), "25.11", versioned
+    )
+    assert "[connecting](../../infrastructure/connecting.md#foo)" in rewritten
+    assert "[redis](../../components/redis.md)" in rewritten
+    assert '[mariadb](mariadb.md#bar "MariaDB")' in rewritten
+    assert "[external](https://example.com/a.md#b)" in rewritten
+    assert "[anchor](#local)" in rewritten
+    assert "![diagram](../images/pg.png)" in rewritten
+    assert "`[inline](../infrastructure/connecting.md#foo)`" in rewritten
+    assert "[fenced](../infrastructure/connecting.md#foo)" in rewritten
+
+
+def test_rewrite_unversioned_links_from_root() -> None:
+    """Root-level versioned pages prefix non-versioned links with ../."""
+    rewritten = rewrite_unversioned_links(
+        "See [support](support.md#hours).\n",
+        Path("index.md"),
+        "25.11",
+        {"index.md"},
+    )
+    assert rewritten == "See [support](../support.md#hours).\n"
 
 
 def test_manifest_round_trip(tmp_path: Path) -> None:
