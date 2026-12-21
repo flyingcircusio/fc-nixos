@@ -21,8 +21,9 @@ def doc_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
       (root as page-id "", postgresql as-is)
     - ``components/redis`` master + 25.11 -> carriers ["25.11"]
     - ``platform/users`` master + 26.11 -> carriers ["26.11"]
-    - ``getting-started`` (from getting-started/index.md -- trailing
-      index folds away) and ``de/overview`` master only -> common
+    - ``releases/index`` (from releases/index.md -- nested index kept)
+      master + 26.11 -> carriers ["26.11"]
+    - ``getting-started/index`` and ``de/overview`` master only -> common
     - ``24.05/legacy`` orphan snapshot nobody declared
     """
     src = tmp_path / "src"
@@ -31,11 +32,13 @@ def doc_tree(tmp_path: Path) -> tuple[Path, Path, Path]:
         "components/postgresql.md",
         "components/redis.md",
         "platform/users.md",
+        "releases/index.md",
         "getting-started/index.md",
         "de/overview.md",
         "26.11/index.md",
         "26.11/components/postgresql.md",
         "26.11/platform/users.md",
+        "26.11/releases/index.md",
         "25.11/index.md",
         "25.11/components/postgresql.md",
         "25.11/components/redis.md",
@@ -95,6 +98,7 @@ def test_master_pages_carry_their_snapshots(
         "components/postgresql": ["26.11", "25.11"],
         "components/redis": ["25.11"],
         "platform/users": ["26.11"],
+        "releases/index": ["26.11"],
     }
 
 
@@ -104,7 +108,7 @@ def test_common_pages_get_no_switcher_entry(
     """One-tree page-ids (incl. de/ pages and orphan trees) appear nowhere."""
     payload = payload_for(doc_tree)
 
-    for absent in ("getting-started", "de/overview", "legacy"):
+    for absent in ("getting-started/index", "getting-started", "de/overview", "legacy"):
         assert absent not in payload["pages"]
 
 
@@ -136,6 +140,7 @@ def test_missing_snapshot_warns_and_shrinks_carriers(
         "components/postgresql": ["26.11"],
         # components/redis now has no snapshot carrier: key dropped
         "platform/users": ["26.11"],
+        "releases/index": ["26.11"],
     }
     assert any(
         event["event"] == "snapshot-missing" and event["ver"] == "25.11"

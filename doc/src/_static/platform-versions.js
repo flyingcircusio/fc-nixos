@@ -25,124 +25,164 @@ window.PLATFORM_VERSIONS = {
       "25.11"
     ],
     "components/devhost": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/docker": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/external_net": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/ferretdb": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/gitlab": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/kubernetes": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/lamp": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/mailserver": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/mailstub": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/mariadb": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/matomo": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/memcached": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/mongodb": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/mysql": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/nfs": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/open-webui": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/opensearch": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/postgresql": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/rabbitmq": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/redis": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/slurm": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/statshost": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/webgateway": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "components/webproxy": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/base": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/cron": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/deployment/lamp": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/deployment/mongodb": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/firewall": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/garbage-collection": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/local": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/logging": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/logrotate": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/maintenance": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/monitoring": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/systemd": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
     "platform/user-profile": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
-    "platform/users": [
-      "26.05"
+    "platform/users/index": [
+      "26.05",
+      "25.11"
     ],
     "platform/users/ssh-keygen": [
-      "26.05"
+      "26.05",
+      "25.11"
     ],
-    "releases": [
-      "26.05"
+    "releases/index": [
+      "26.05",
+      "25.11"
     ]
   }
 };
