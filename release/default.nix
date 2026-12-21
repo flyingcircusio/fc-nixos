@@ -179,29 +179,7 @@ let
     # Merge the single-attribute sets from pkgNameToHydraJobs into one big attrset.
     lib.foldl' lib.recursiveUpdate { } (lib.flatten (map pkgNameToHydraJobs pkgNameList));
 
-  platformRoleDoc =
-    let
-      html = import ../doc {
-        inherit pkgs;
-        branch = if branch != null then branch else "fc-${version}";
-        updated = "${toString fc.revCount}.${shortRev}";
-        failOnWarnings = true;
-      };
-    in
-    lib.hydraJob (
-      pkgs.runCommandLocal "platform-role-doc" { inherit html; } ''
-        mkdir -p $out/nix-support
-        tarball=$out/platform-role-doc.tar.gz
-        tar czf $tarball --mode +w -C $html .
-        echo "file tarball $tarball" > $out/nix-support/hydra-build-products
-        cp $html/objects.inv $out
-        echo "file inventory $out/objects.inv" >> $out/nix-support/hydra-build-products
-      ''
-    );
-
   doc = {
-    roles = platformRoleDoc;
-
     options =
       let
         imgArgs = {
@@ -511,7 +489,6 @@ jobs
         src
         "channels.*"
         "images.*"
-        "doc.roles"
         "importantPackages.*.x86_64-linux"
         "pkgs.*.x86_64-linux"
         "tests.*"
