@@ -142,7 +142,7 @@ def main():
         metavar="WARN",
         type=int,
         default=30,
-        help="Issue warning when table entry count greater than WARN % of gc_thresh3",
+        help="Issue warning when table entry count greater than WARN %% of gc_thresh3",
     )
     sensu_parser.add_argument(
         "-c",
@@ -150,7 +150,7 @@ def main():
         metavar="CRIT",
         type=int,
         default=50,
-        help="Issue critical when table entry count greater than CRIT % of gc_thresh3",
+        help="Issue critical when table entry count greater than CRIT %% of gc_thresh3",
     )
 
     args = parser.parse_args()
