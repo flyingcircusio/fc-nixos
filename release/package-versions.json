@@ -90,14 +90,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-159.0.8154.107",
+    "name": "chromedriver-unwrapped-159.0.8154.112",
     "pname": "chromedriver-unwrapped",
-    "version": "159.0.8154.107"
+    "version": "159.0.8154.112"
   },
   "chromium": {
-    "name": "chromium-159.0.8154.107",
+    "name": "chromium-159.0.8154.112",
     "pname": "chromium",
-    "version": "159.0.8154.107"
+    "version": "159.0.8154.112"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.5",
@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.68",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.68"
+    "version": "6.18.69"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.68",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.68"
+    "version": "6.18.69"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.68",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.68"
+    "version": "6.18.69"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -535,9 +535,9 @@
     "version": "3.3.5"
   },
   "mastodon": {
-    "name": "mastodon-4.6.15",
+    "name": "mastodon-4.6.16",
     "pname": "mastodon",
-    "version": "4.6.15"
+    "version": "4.6.16"
   },
   "matomo": {
     "name": "matomo-5.14.2",
@@ -545,9 +545,9 @@
     "version": "5.14.2"
   },
   "matrix-synapse": {
-    "name": "matrix-synapse-1.167.0",
+    "name": "matrix-synapse-1.167.1",
     "pname": "matrix-synapse",
-    "version": "1.167.0"
+    "version": "1.167.1"
   },
   "mcpp": {
     "name": "mcpp-2.7.2.3",
