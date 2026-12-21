@@ -51,7 +51,7 @@
     "jitsi-meet-1.0.9365" # insecure libolm but this only affects optional e2ee which we don't really support.
     "nodejs-slim-20.20.2" # EOL, required by github-runner
     "nodejs-20.20.2" # EOL, required by github-runner
-    "k3s-1.33.13+k3s2" # EOL, but current default
+    "k3s-1.34.13+k3s1" # EOL, but current default
     "python3.13-vllm-0.16.0" # too fast moving for regular nixos release cycle?
   ];
 }
