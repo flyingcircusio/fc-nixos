@@ -25,9 +25,9 @@ from pathlib import Path
 from socket import gethostname
 from textwrap import dedent
 from time import monotonic, sleep
-from typing import Self, overload, override
+from typing import ClassVar, Self, overload, override
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, Field, TypeAdapter, ConfigDict
 from rich import box
 from rich.columns import Columns
 from rich.console import Console, Group
@@ -64,6 +64,10 @@ TICK_INTERVAL = 0.2  # seconds between servicing the queue and redrawing
 # A host can hold 200 VMs, and each one costs an `rbd lock ls` plus a ping.
 # Checked one after the other a single pass would take minutes.
 CHECK_WORKERS = 32
+
+ORCHESTRATION_POOL = "fcio"
+RADOS_NAMESPACE = "node"
+LOCK_NAME = "kvm"
 
 # --- talking to the operator ------------------------------------------------
 
@@ -516,6 +520,24 @@ def ceph(*args: str, changes: bool = False) -> str:
     ).stdout
 
 
+def rados(*args: str, changes: bool = False) -> str:
+    """Run a `rados` command as this host's client and return its output.
+
+    `changes` marks a command that modifies the cluster, so a dry run shows it
+    rather than running it.
+    """
+    cmd = ["rados", "--id", gethostname(), *args]
+    if changes and DRY_RUN:
+        show_command(cmd)
+        return ""
+    return subprocess.run(
+        cmd,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+
 def rbd_pools() -> list[str]:
     """The pools of this cluster that have the `rbd` application enabled.
 
@@ -538,6 +560,74 @@ def blocklist_rm_command(address: str) -> list[str]:
 
     """
     return ["ceph", "osd", "blocklist", "rm", address]
+
+
+# TODO: VM locks and the remaining RBD lock for cidata need to be grouped by VM on a higher level.
+# VM discovery should merge the VMs discovered as locked from volumes and the VMs discovered from lock objects
+class VMLocker(BaseModel):
+    name: str  # client.123456
+    cookie: str  # we use the hostname as cookie
+    addr: str
+
+
+class _RadosLockInfo(BaseModel):  # json wire format of `rados lock info`
+    # we are not interested in additional fields like name (we specify it at retrieval),
+    # type, tag, …
+    model_config = ConfigDict(extra="ignore")
+
+    lockers: list[VMLocker] = Field(max_length=1)
+
+
+class _RadosLsEntry(BaseModel):  # json wire format of `rados ls`
+    # we are not interested in additional fields like namespace
+    model_config = ConfigDict(extra="ignore")
+
+    name: str
+
+
+def ls_vm_lock_objects() -> set[str]:
+    """Return all known per-VM sidecar rados lock objects."""
+    return {
+        item.name
+        for item in TypeAdapter(list[_RadosLsEntry]).validate_json(
+            rados(
+                "--format=json",
+                "-p", ORCHESTRATION_POOL,
+                "-N", RADOS_NAMESPACE,
+                "ls",
+            )
+        )
+    }  # fmt: skip
+
+
+class VMLock(BaseModel):
+    vm: str
+    holder: VMLocker
+
+    @classmethod
+    def get(cls, vm_name: str) -> Self | None:
+        lockinfo = _RadosLockInfo.model_validate_json(
+            rados(
+                "--format=json",
+                "-p", ORCHESTRATION_POOL,
+                "-N", RADOS_NAMESPACE,
+                "lock", "info", vm_name, LOCK_NAME,
+            )
+        )  # fmt: skip
+        return (
+            cls(vm=vm_name, holder=lockinfo.lockers[0])
+            if lockinfo.lockers
+            else None
+        )
+
+    def break_lock(self) -> None:
+        rados(
+            "-p", ORCHESTRATION_POOL,
+            "-N", RADOS_NAMESPACE,
+            "lock", "break", self.vm, LOCK_NAME, self.holder.name,
+            "--lock-cookie", self.holder.cookie,
+            changes=True
+        )  # fmt: skip
 
 
 class Ipmi:
@@ -873,6 +963,8 @@ class Rescue:
             except subprocess.CalledProcessError as e:
                 say(str(e))
 
+    # TODO: consider both per-vm rados lock as well as cidata rbd lock. On mismatch, add to warnings.
+    # Add safety-belt with checks for image features on cidata, such that we do not need to change the script again when getting rid of the rbd case
     @step
     def collect_locks(self) -> None:
         """Find affected RBD images"""
