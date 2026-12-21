@@ -22,10 +22,10 @@
  * "/<ver>/" a checked-out snapshot's (make checkout-versioned-docs).
  * Page-ids are URL-shaped and match the generated data.pages keys in
  * window.PLATFORM_VERSIONS (make gen-platform-versions):
- * tree-relative paths sans .md with a trailing "index" component
- * folded away -- the root page has page-id "" and every href is
- * entry.index or entry.index + pageId + ".html". Directory URLs are
- * accepted on input for backwards compatibility.
+ * tree-relative paths sans .md -- the root page has page-id "" and
+ * nested index pages keep their trailing "/index" (e.g. "releases/index")
+ * so every href is entry.index or entry.index + pageId + ".html".
+ * Directory URLs are accepted on input for backwards compatibility.
  *
  * Data shape (generated, master-centric, keys deterministically
  * sorted):
@@ -53,21 +53,16 @@ window.VersionSwitcherUrls = {
   },
 
   // path -> page-id relative to its version space ("" = manual root).
-  // Handles both directory URLs ("/components/docker/") and .html URLs
-  // ("/components/docker.html", "/components/docker/index.html", "/index.html").
+  // Handles both directory URLs ("/components/docker/", "/releases/") and
+  // .html URLs ("/components/docker.html", "/releases/index.html", "/index.html").
   pageIdFor: function (path, entry) {
     var rest = entry && entry.index !== "/" ? path.slice(entry.index.length) : path;
     var pageId = rest.replace(/^\/+|\/+$/g, "");
     if (pageId.endsWith(".html")) {
       pageId = pageId.slice(0, -5);
-      if (pageId.endsWith("/index")) {
-        pageId = pageId.slice(0, -6);
-      } else if (pageId === "index") {
-        pageId = "";
-      }
     }
-    if (pageId.endsWith("/index")) {
-      pageId = pageId.slice(0, -6);
+    if (pageId === "index") {
+      pageId = "";
     }
     return pageId;
   },
@@ -91,6 +86,11 @@ window.VersionSwitcherUrls = {
     // key is a master page by generator construction, so an empty
     // carrier list means a common page -- nothing to switch here.
     var others = this.carriersOf(pageId, data);
+    if (others.length === 0 && pageId !== "" && !path.endsWith(".html")) {
+      var indexPageId = pageId + "/index";
+      others = this.carriersOf(indexPageId, data);
+      if (others.length > 0) pageId = indexPageId;
+    }
     if (others.length === 0) return null;
     // The reader's version key: the first path segment when it names
     // a version, else the master -- same rule entryFor() applies.

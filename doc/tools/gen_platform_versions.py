@@ -101,15 +101,17 @@ def load_versions(path: Path) -> VersionSet:
 def page_id(rel: Path) -> str:
     """URL-shaped page-id for a tree-relative ``*.md`` path.
 
-    ``.md`` is stripped and a trailing ``index`` component is folded
-    away: ``getting-started/index.md`` is page-id ``getting-started``
-    because zensical serves it at ``/getting-started/``. IDs must
-    match the URLs the switcher concatenates (``<prefix><page-id>/``,
-    also in version-switcher-fallback.js).
+    ``.md`` is stripped so page-ids match the ``.html`` URLs zensical
+    serves with ``use_directory_urls = false``: ``releases/index.md`` is
+    page-id ``releases/index`` (served at ``/releases/index.html``).
+    The root ``index.md`` folds to ``""`` so the switcher links to
+    ``/`` and ``/<ver>/``. IDs must match the URLs the switcher
+    concatenates (``<prefix><page-id>.html``, also in
+    version-switcher-fallback.js).
     """
     parts = list(rel.with_suffix("").parts)
-    if parts and parts[-1] == "index":
-        parts.pop()
+    if parts == ["index"]:
+        return ""
     return "/".join(parts)
 
 
