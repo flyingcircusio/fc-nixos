@@ -118,16 +118,15 @@ You can check if the config is valid with: `nginx-check-config`.
 The script also warns about potential security issues with your current config.
 
 The recommended method is structured configuration via Nix code as described in the next section.
-Alternatively, we still support plain nginx config files in `/etc/local/nginx`. \
-Support for structured JSON config was removed in platform version 24.11.
+Alternatively, we still support plain nginx config files in `/etc/local/nginx`.
 
 ### Structured Nix Configuration (recommended)
 
 !!! note
     We plan to deprecate our custom-prefix `flyingcircus.services.nginx` options in favour of the very similar NixOS
-    upstream `services.nginx` options. \
-    When migrating from JSON-config or starting from scratch, consider already using `services.nginx` for your
-    configuration.
+    upstream `services.nginx` options.
+
+    When migrating from JSON-config or starting from scratch, consider already using `services.nginx` for your configuration.
 
 Define Nginx virtual hosts with the NixOS option `services.nginx.virtualHosts`.
 

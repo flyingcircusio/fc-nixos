@@ -83,7 +83,7 @@ We provide multiple storage pools with different performance characteristics, na
 | IOPS burst rate | 10× for 60s | 2× for 60s |
 | bandwidth       |   250 MiB/s |  500 MiB/s |
 
-The IOPS limit is accounted and enforced separately for *read* and *write* operations.  \
+The IOPS limit is accounted and enforced separately for *read* and *write* operations. <br>
 The bursting limits are calculated through the Qemu [*leaky bucket*][qemu-throttling] mechanism and thus can extend the burst period for burst rates smaller than the maximum.
 
 [qemu-throttling]: https://github.com/qemu/qemu/blob/3656e761bcdd207b7759cdcd608212d2a6f9c12d/docs/throttle.txt

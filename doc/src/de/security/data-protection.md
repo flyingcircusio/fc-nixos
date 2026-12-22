@@ -29,18 +29,18 @@ und Vorschriften:
 
 **Informationssicherheitsbeauftragte:**
 
-Christian Zagrodnick (CISO) \
+Christian Zagrodnick (CISO) <br />
 <mailto:cz@flyingcircus.io>
 
-Christian Schmidt (ISO) \
+Christian Schmidt (ISO) <br />
 <mailto:cs@flyingcircus.io>
 
 **Datenschutzbeauftragter:**
 
-Prof. Dr. Andre Döring \
-Robin Data GmbH \
-Fritz-Haber-Straße 9 · 06217 Merseburg \
-<https://www.robin-data.io> · <mailto:datenschutz@robin-data.io> \
+Prof. Dr. Andre Döring <br />
+Robin Data GmbH <br />
+Fritz-Haber-Straße 9 · 06217 Merseburg <br />
+<https://www.robin-data.io> · <mailto:datenschutz@robin-data.io> <br />
 [+49 3461 4798960](tel:+4934614798960)
 
 ## Allgemein
