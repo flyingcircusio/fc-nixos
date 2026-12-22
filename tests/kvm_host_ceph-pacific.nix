@@ -42,7 +42,7 @@ import ./make-test-python.nix (
         # We need a lot of RAM specifically if we use the flake finder as due to
         # the amount of operations both Ceph and pytest will pile up memory they
         # can't release between test runs, so this needs to scale.
-        virtualisation.cores = 6;
+        virtualisation.cores = 10;
         virtualisation.writableStore = false;
         virtualisation.useNixStoreImage = true;
         virtualisation.memorySize = 12000;
@@ -164,7 +164,7 @@ import ./make-test-python.nix (
 
                 rm -f /tmp/fc.qemu-report.xml
 
-                pytest -vv --cov-config=/etc/coveragerc --cov-append -c ${testPackage.src}/pytest.ini "$@" | tee /dev/console
+                pytest -n 8 -vv --cov-config=/etc/coveragerc --cov-append -c ${testPackage.src}/pytest.ini "$@" | tee /dev/console
 
                 if ! ${pkgs.gnugrep}/bin/grep -q 'errors="0" failures="0"' /tmp/fc.qemu-report.xml ; then
                   # I've seen weird situations where pytest exited with an error but we exited
@@ -327,7 +327,7 @@ import ./make-test-python.nix (
         flyingcircus.enc.name = "host${toString id}";
         flyingcircus.enc.parameters = {
           location = "test";
-          kvm_net_memory = 2000;
+          kvm_net_memory = 6144;
           resource_group = "test";
           # These are keys/tokens explicitly generated to be public and insecure for
           # testing.
@@ -446,6 +446,16 @@ import ./make-test-python.nix (
 
         host1.wait_for_unit("nginx", timeout=10)
 
+        with subtest("report cpu models"):
+          # The fc-qemu-report-host-to-directory unit already ran at boot
+          # and, if the (fake) directory was reachable by then, cached the
+          # supported flags. An unchanged cache skips the report (and its
+          # log line), so clear it to make this check deterministic.
+          host1.succeed("rm -f /run/qemu.host.flags")
+          result = show(host1, "fc-qemu report-host-to-directory")
+          assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
+          assert "I supported-vm-feature-flags" in result, result
+
         with subtest("Run tests"):
           host1.succeed("run-tests ${testOpsToUse}", timeout=${toString testTimeout})
 
@@ -485,6 +495,7 @@ import ./make-test-python.nix (
           host1.execute("pkill -f qemu")
           host1.execute("rm -rf /run/qemu.*")
           host1.succeed("cp /etc/simplevm.cfg /etc/qemu/vm/")
+          host1.succeed("systemctl start fake-directory")
           host1.succeed("fc-qemu start simplevm")
           result = show(host1, "fc-qemu ls")
           assert "I simplevm              online                         cores=1 memory_booked='256'" in result, repr(result)
@@ -494,10 +505,6 @@ import ./make-test-python.nix (
           assert "OK - 1 VMs - " in result, result
           assert " MiB used - " in result, result
           assert " MiB expected" in result, result
-
-          result = show(host1, "fc-qemu report-host-to-directory")
-          assert "I supported-cpu-model            architecture='x86' description=''' id='qemu64-v1'" in result, result
-          assert "I supported-vm-feature-flags" in result, result
 
           result = show(host1, "fc-qemu-scrub")
           assert "I simplevm              running-ensure                 generation=0" in result, result

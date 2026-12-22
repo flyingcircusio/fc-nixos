@@ -5,9 +5,9 @@
     "version": "1.6.1"
   },
   "apacheHttpd": {
-    "name": "apache-httpd-2.4.71",
+    "name": "apache-httpd-2.4.72",
     "pname": "apache-httpd",
-    "version": "2.4.71"
+    "version": "2.4.72"
   },
   "asterisk": {
     "name": "asterisk-22.12.0",
@@ -80,14 +80,14 @@
     "version": "16.2.15"
   },
   "chromedriver": {
-    "name": "chromedriver-unwrapped-158.0.8127.107",
+    "name": "chromedriver-unwrapped-159.0.8154.112",
     "pname": "chromedriver-unwrapped",
-    "version": "158.0.8127.107"
+    "version": "159.0.8154.112"
   },
   "chromium": {
-    "name": "chromium-158.0.8127.107",
+    "name": "chromium-159.0.8154.112",
     "pname": "chromium",
-    "version": "158.0.8127.107"
+    "version": "159.0.8154.112"
   },
   "cifs-utils": {
     "name": "cifs-utils-7.9",
@@ -171,9 +171,9 @@
     "version": "2.93"
   },
   "docker": {
-    "name": "docker-29.9.3",
+    "name": "docker-29.10.1",
     "pname": "docker",
-    "version": "29.9.3"
+    "version": "29.10.1"
   },
   "docker-compose": {
     "name": "docker-compose-5.7.1",
@@ -191,9 +191,9 @@
     "version": "1.12.33"
   },
   "erlang": {
-    "name": "erlang-28.5.0.9",
+    "name": "erlang-28.5.0.10",
     "pname": "erlang",
-    "version": "28.5.0.9"
+    "version": "28.5.0.10"
   },
   "exif": {
     "name": "exif-0.6.22",
@@ -221,9 +221,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-161.0.1",
+    "name": "firefox-162.0.1",
     "pname": "firefox",
-    "version": "161.0.1"
+    "version": "162.0.1"
   },
   "gcc": {
     "name": "gcc-wrapper-16.2.0",
@@ -246,9 +246,9 @@
     "version": "2.56.1"
   },
   "gitaly": {
-    "name": "gitaly-19.5.9",
+    "name": "gitaly-19.5.10",
     "pname": "gitaly",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "github-runner": {
     "name": "github-runner-2.338.2",
@@ -256,9 +256,9 @@
     "version": "2.338.2"
   },
   "gitlab": {
-    "name": "gitlab-19.5.9",
+    "name": "gitlab-19.5.10",
     "pname": "gitlab",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-container-registry": {
     "name": "gitlab-container-registry-4.43.0",
@@ -266,24 +266,24 @@
     "version": "4.43.0"
   },
   "gitlab-ee": {
-    "name": "gitlab-ee-19.5.9",
+    "name": "gitlab-ee-19.5.10",
     "pname": "gitlab-ee",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-pages": {
-    "name": "gitlab-pages-19.5.9",
+    "name": "gitlab-pages-19.5.10",
     "pname": "gitlab-pages",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "gitlab-runner": {
-    "name": "gitlab-runner-19.5.3",
+    "name": "gitlab-runner-19.6.2",
     "pname": "gitlab-runner",
-    "version": "19.5.3"
+    "version": "19.6.2"
   },
   "gitlab-workhorse": {
-    "name": "gitlab-workhorse-19.5.9",
+    "name": "gitlab-workhorse-19.5.10",
     "pname": "gitlab-workhorse",
-    "version": "19.5.9"
+    "version": "19.5.10"
   },
   "glibc": {
     "name": "glibc-2.44-79",
@@ -306,9 +306,9 @@
     "version": "1.27.4"
   },
   "grafana": {
-    "name": "grafana-13.3.2",
+    "name": "grafana-13.3.3",
     "pname": "grafana",
-    "version": "13.3.2"
+    "version": "13.3.3"
   },
   "grub2": {
     "name": "grub-2.14",
@@ -316,9 +316,9 @@
     "version": "2.14"
   },
   "haproxy": {
-    "name": "haproxy-3.4.9",
+    "name": "haproxy-3.5.1",
     "pname": "haproxy",
-    "version": "3.4.9"
+    "version": "3.5.1"
   },
   "imagemagick": {
     "name": "imagemagick-7.1.2-36",
@@ -381,9 +381,9 @@
     "version": "21.0.13.1+2"
   },
   "k3s": {
-    "name": "k3s-1.36.6+k3s1",
+    "name": "k3s-1.36.7+k3s1",
     "pname": "k3s",
-    "version": "1.36.6+k3s1"
+    "version": "1.36.7+k3s1"
   },
   "k3s_1_34": {
     "name": "k3s-1.34.13+k3s1",
@@ -391,24 +391,24 @@
     "version": "1.34.13+k3s1"
   },
   "k3s_1_35": {
-    "name": "k3s-1.35.10+k3s1",
+    "name": "k3s-1.35.11+k3s1",
     "pname": "k3s",
-    "version": "1.35.10+k3s1"
+    "version": "1.35.11+k3s1"
   },
   "k3s_1_36": {
-    "name": "k3s-1.36.6+k3s1",
+    "name": "k3s-1.36.7+k3s1",
     "pname": "k3s",
-    "version": "1.36.6+k3s1"
+    "version": "1.36.7+k3s1"
   },
   "k3s_1_37": {
-    "name": "k3s-1.37.2+k3s1",
+    "name": "k3s-1.37.3+k3s1",
     "pname": "k3s",
-    "version": "1.37.2+k3s1"
+    "version": "1.37.3+k3s1"
   },
   "keycloak": {
-    "name": "keycloak-26.8.2",
+    "name": "keycloak-26.8.3",
     "pname": "keycloak",
-    "version": "26.8.2"
+    "version": "26.8.3"
   },
   "kubernetes-helm": {
     "name": "kubernetes-helm-4.3.2",
@@ -485,19 +485,19 @@
     "version": "0.2.6"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.69"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.69"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.66",
+    "name": "linux-6.18.69",
     "pname": "linux",
-    "version": "6.18.66"
+    "version": "6.18.69"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
@@ -525,9 +525,9 @@
     "version": "3.3.5"
   },
   "mastodon": {
-    "name": "mastodon-4.7.7",
+    "name": "mastodon-4.7.10",
     "pname": "mastodon",
-    "version": "4.7.7"
+    "version": "4.7.10"
   },
   "matomo": {
     "name": "matomo-5.14.2",
@@ -535,9 +535,9 @@
     "version": "5.14.2"
   },
   "matrix-synapse": {
-    "name": "matrix-synapse-1.165.0",
+    "name": "matrix-synapse-1.167.1",
     "pname": "matrix-synapse",
-    "version": "1.165.0"
+    "version": "1.167.1"
   },
   "mcpp": {
     "name": "mcpp-2.7.2.3",
@@ -575,19 +575,19 @@
     "version": "3.2.1"
   },
   "nginx": {
-    "name": "nginx-1.30.8",
+    "name": "nginx-1.30.9",
     "pname": "nginx",
-    "version": "1.30.8"
+    "version": "1.30.9"
   },
   "nginxMainline": {
-    "name": "nginx-1.31.10",
+    "name": "nginx-1.31.11",
     "pname": "nginx",
-    "version": "1.31.10"
+    "version": "1.31.11"
   },
   "nginxStable": {
-    "name": "nginx-1.30.8",
+    "name": "nginx-1.30.9",
     "pname": "nginx",
-    "version": "1.30.8"
+    "version": "1.30.9"
   },
   "nix": {
     "name": "nix-2.35.6",
@@ -600,9 +600,9 @@
     "version": "24.22.3"
   },
   "nodejs_22": {
-    "name": "nodejs-22.23.5",
+    "name": "nodejs-22.24.0",
     "pname": "nodejs",
-    "version": "22.23.5"
+    "version": "22.24.0"
   },
   "nodejs_24": {
     "name": "nodejs-24.22.3",
@@ -615,9 +615,9 @@
     "version": "4.40"
   },
   "nss_latest": {
-    "name": "nss-3.133",
+    "name": "nss-3.135",
     "pname": "nss",
-    "version": "3.133"
+    "version": "3.135"
   },
   "nvidia-settings": {},
   "nvidia-x11": {},
@@ -721,25 +721,35 @@
     "pname": "php-with-extensions",
     "version": "8.1.34"
   },
-  "php83": {
-    "name": "php-with-extensions-8.3.37",
+  "php82": {
+    "name": "php-with-extensions-8.2.36",
     "pname": "php-with-extensions",
-    "version": "8.3.37"
+    "version": "8.2.36"
+  },
+  "php83": {
+    "name": "php-with-extensions-8.3.38",
+    "pname": "php-with-extensions",
+    "version": "8.3.38"
   },
   "php84": {
-    "name": "php-with-extensions-8.4.28",
+    "name": "php-with-extensions-8.4.29",
     "pname": "php-with-extensions",
-    "version": "8.4.28"
+    "version": "8.4.29"
   },
   "php85": {
-    "name": "php-with-extensions-8.5.13",
+    "name": "php-with-extensions-8.5.14",
     "pname": "php-with-extensions",
-    "version": "8.5.13"
+    "version": "8.5.14"
+  },
+  "php86": {
+    "name": "php-with-extensions-8.6.1",
+    "pname": "php-with-extensions",
+    "version": "8.6.1"
   },
   "phpPackages.composer": {
-    "name": "composer-2.11.3",
+    "name": "composer-2.11.4",
     "pname": "composer",
-    "version": "2.11.3"
+    "version": "2.11.4"
   },
   "pkg-config": {
     "name": "pkg-config-wrapper-0.29.2",
@@ -847,9 +857,9 @@
     "version": "19.0"
   },
   "proftpd": {
-    "name": "proftpd-1.3.9e",
+    "name": "proftpd-1.3.9f",
     "pname": "proftpd",
-    "version": "1.3.9e"
+    "version": "1.3.9f"
   },
   "prometheus": {
     "name": "prometheus-3.16.0",
@@ -967,9 +977,9 @@
     "version": "4.6"
   },
   "redis": {
-    "name": "redis-8.10.3",
+    "name": "redis-8.10.5",
     "pname": "redis",
-    "version": "8.10.3"
+    "version": "8.10.5"
   },
   "rich-cli": {
     "name": "rich-cli-1.8.1",
@@ -1032,9 +1042,9 @@
     "version": "7.3"
   },
   "strongswan": {
-    "name": "strongswan-6.1.0",
+    "name": "strongswan-6.2.0",
     "pname": "strongswan",
-    "version": "6.1.0"
+    "version": "6.2.0"
   },
   "subversion": {
     "name": "subversion-1.14.5",
