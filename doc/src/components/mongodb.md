@@ -3,17 +3,17 @@ versioned: true
 ---
 
 # MongoDB
- 
+
 !!! warning
     The currently supported MongoDB
     versions are outdated and are only provided for the purpose of upgrading
     older machines to 25.05.
-    
+
     New projects should not use MongoDB. As a replacement, we offer a
     [FerretDB role](./ferretdb.md) which is currently in beta.
     [FerretDB](https://www.ferretdb.com) builds on PostgreSQL and is compatible
     to MongoDB for many use cases.
-    
+
 
 Managed instance of [MongoDB](https://www.mongodb.com).
 There's a role for each supported major version:
