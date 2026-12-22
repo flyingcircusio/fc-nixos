@@ -47,5 +47,5 @@ doc/.appenv
 doc/.cache
 doc/src/.checkout-manifest.json
 doc/src/_static/platform-versions.js
-doc/src/26.05
-doc/src/25.11
+doc/src/26.*
+doc/src/25.*
