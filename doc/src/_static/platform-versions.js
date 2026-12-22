@@ -19,5 +19,9 @@ window.PLATFORM_VERSIONS = {
       "index": "/26.11/"
     }
   },
-  "pages": {}
+  "pages": {
+    "": [
+      "25.11"
+    ]
+  }
 };
