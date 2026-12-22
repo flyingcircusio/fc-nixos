@@ -1,6 +1,9 @@
+[[prerelease]]
+ver = "26.11"
+ref = "fc-26.11-dev"
+
 [stable]
 ver = "26.05"
-ref = "PL-134068-docs-26.05"
 
 [[sunsetting]]
 ver = "25.11"

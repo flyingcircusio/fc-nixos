@@ -12,6 +12,11 @@ window.PLATFORM_VERSIONS = {
       "label": "26.05 (stable)",
       "status": "stable",
       "index": "/"
+    },
+    "26.11": {
+      "label": "26.11 (prerelease)",
+      "status": "prerelease",
+      "index": "/26.11/"
     }
   },
   "pages": {}
