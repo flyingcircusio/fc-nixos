@@ -196,9 +196,9 @@
     "version": "2.4.5"
   },
   "element-web": {
-    "name": "element-web-1.12.33",
+    "name": "element-web-1.12.38",
     "pname": "element-web",
-    "version": "1.12.33"
+    "version": "1.12.38"
   },
   "erlang": {
     "name": "erlang-28.5.0.9",
@@ -231,9 +231,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-162.0.1",
+    "name": "firefox-162.0.2",
     "pname": "firefox",
-    "version": "162.0.1"
+    "version": "162.0.2"
   },
   "gcc": {
     "name": "gcc-wrapper-15.3.0",
@@ -256,9 +256,9 @@
     "version": "2.54.0"
   },
   "gitaly": {
-    "name": "gitaly-19.5.10",
+    "name": "gitaly-19.5.11",
     "pname": "gitaly",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "github-runner": {
     "name": "github-runner-2.338.2",
@@ -266,9 +266,9 @@
     "version": "2.338.2"
   },
   "gitlab": {
-    "name": "gitlab-19.5.10",
+    "name": "gitlab-19.5.11",
     "pname": "gitlab",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-container-registry": {
     "name": "gitlab-container-registry-4.43.0",
@@ -276,14 +276,14 @@
     "version": "4.43.0"
   },
   "gitlab-ee": {
-    "name": "gitlab-ee-19.5.10",
+    "name": "gitlab-ee-19.5.11",
     "pname": "gitlab-ee",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-pages": {
-    "name": "gitlab-pages-19.5.10",
+    "name": "gitlab-pages-19.5.11",
     "pname": "gitlab-pages",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-runner": {
     "name": "gitlab-runner-19.5.3",
@@ -291,9 +291,9 @@
     "version": "19.5.3"
   },
   "gitlab-workhorse": {
-    "name": "gitlab-workhorse-19.5.10",
+    "name": "gitlab-workhorse-19.5.11",
     "pname": "gitlab-workhorse",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "glibc": {
     "name": "glibc-2.42-103",
@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.69",
+    "name": "linux-6.18.70",
     "pname": "linux",
-    "version": "6.18.69"
+    "version": "6.18.70"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.69",
+    "name": "linux-6.18.70",
     "pname": "linux",
-    "version": "6.18.69"
+    "version": "6.18.70"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.69",
+    "name": "linux-6.18.70",
     "pname": "linux",
-    "version": "6.18.69"
+    "version": "6.18.70"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
