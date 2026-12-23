@@ -313,12 +313,16 @@ in
         }
       ) enabledServers)
       {
-        redis.before = [ "telegraf.service" ];
-        redis.serviceConfig =
-          let
-            preStart = pkgs.writeShellScript "redis-prestart" (''
+        redis-secrets = {
+          requiredBy = [ "redis.service" ];
+          before = [ "redis.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            User = "redis";
+            Group = "service";
+            UMask = "0007";
+            ExecStart = pkgs.writeShellScript "redis-secrets" ''
               (
-                umask 077;
                 ${
                   if cfg.password != null then
                     ''
@@ -336,16 +340,13 @@ in
                     ''
                 }
               )
-              chmod 0660 /etc/local/redis/password
-              chown redis:service /etc/local/redis/password
-            '');
-          in
-          {
-            ExecStartPre = lib.mkBefore [
-              ("+" + preStart)
-            ];
-            Restart = "always";
+            '';
           };
+        };
+        redis.before = [ "telegraf.service" ];
+        redis.serviceConfig = {
+          Restart = "always";
+        };
       }
     ];
 
