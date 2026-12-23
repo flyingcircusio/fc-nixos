@@ -1,3 +1,16 @@
+# Release 2026_055
+
+## NixOS XX.XX platform
+
+- router: fix neighbour-cache-monitor script with python 3.14 (PL-135951)
+
+- kvm_host: adjust commands to new per-VM lock schema (PL-134255):
+  - `fs-check` is available and usable again
+  - `rbd-locktool` is deprecated and removed from orchestration tooling
+  - `rbd-mount` was dropped
+
+
+
 # Release 2026_054
 
 ## NixOS XX.XX platform
