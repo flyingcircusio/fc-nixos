@@ -171,9 +171,9 @@
     "version": "2.93"
   },
   "docker": {
-    "name": "docker-29.10.1",
+    "name": "docker-29.10.2",
     "pname": "docker",
-    "version": "29.10.1"
+    "version": "29.10.2"
   },
   "docker-compose": {
     "name": "docker-compose-5.7.1",
@@ -186,9 +186,9 @@
     "version": "2.4.5"
   },
   "element-web": {
-    "name": "element-web-1.12.33",
+    "name": "element-web-1.12.38",
     "pname": "element-web",
-    "version": "1.12.33"
+    "version": "1.12.38"
   },
   "erlang": {
     "name": "erlang-28.5.0.10",
@@ -221,9 +221,9 @@
     "version": "7.17.27"
   },
   "firefox": {
-    "name": "firefox-162.0.1",
+    "name": "firefox-162.0.2",
     "pname": "firefox",
-    "version": "162.0.1"
+    "version": "162.0.2"
   },
   "gcc": {
     "name": "gcc-wrapper-16.2.0",
@@ -246,9 +246,9 @@
     "version": "2.56.1"
   },
   "gitaly": {
-    "name": "gitaly-19.5.10",
+    "name": "gitaly-19.5.11",
     "pname": "gitaly",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "github-runner": {
     "name": "github-runner-2.338.2",
@@ -256,9 +256,9 @@
     "version": "2.338.2"
   },
   "gitlab": {
-    "name": "gitlab-19.5.10",
+    "name": "gitlab-19.5.11",
     "pname": "gitlab",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-container-registry": {
     "name": "gitlab-container-registry-4.43.0",
@@ -266,14 +266,14 @@
     "version": "4.43.0"
   },
   "gitlab-ee": {
-    "name": "gitlab-ee-19.5.10",
+    "name": "gitlab-ee-19.5.11",
     "pname": "gitlab-ee",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-pages": {
-    "name": "gitlab-pages-19.5.10",
+    "name": "gitlab-pages-19.5.11",
     "pname": "gitlab-pages",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "gitlab-runner": {
     "name": "gitlab-runner-19.6.2",
@@ -281,9 +281,9 @@
     "version": "19.6.2"
   },
   "gitlab-workhorse": {
-    "name": "gitlab-workhorse-19.5.10",
+    "name": "gitlab-workhorse-19.5.11",
     "pname": "gitlab-workhorse",
-    "version": "19.5.10"
+    "version": "19.5.11"
   },
   "glibc": {
     "name": "glibc-2.44-79",
@@ -406,9 +406,9 @@
     "version": "1.37.3+k3s1"
   },
   "keycloak": {
-    "name": "keycloak-26.8.3",
+    "name": "keycloak-26.8.4",
     "pname": "keycloak",
-    "version": "26.8.3"
+    "version": "26.8.4"
   },
   "kubernetes-helm": {
     "name": "kubernetes-helm-4.3.2",
