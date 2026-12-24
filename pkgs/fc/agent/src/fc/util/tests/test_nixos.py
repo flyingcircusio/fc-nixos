@@ -732,3 +732,51 @@ def test_switch_to_config_no_reboot_on_specialisation_change(
     assert not log.has("release-change-requires-reboot")
     assert not log.has("reboot-scheduled")
     assert log.has("system-switch-succeeded")
+
+
+@pytest.mark.parametrize(
+    "channel_url, update_channel, updated",
+    [
+        (FC_CHANNEL, True, True),
+        (FC_CHANNEL, False, False),
+        ("file:///home/dev/nixpkgs", True, False),
+        (None, True, False),
+    ],
+)
+def test_switch_system_channel_update(
+    log,
+    tmp_path,
+    monkeypatch,
+    mock_resolve_url_redirects,
+    channel_url,
+    update_channel,
+    updated,
+):
+    build = mock.Mock(return_value="/nix/store/test-system")
+    update_system_channel = mock.Mock()
+    monkeypatch.setattr("fc.util.nixos.build", build)
+    monkeypatch.setattr(
+        "fc.util.nixos.register_system_profile", mock.Mock()
+    )
+    monkeypatch.setattr(
+        "fc.util.nixos.switch_to_configuration", mock.Mock(return_value=True)
+    )
+    monkeypatch.setattr(
+        "fc.util.nixos.update_system_channel", update_system_channel
+    )
+    channel = Channel(log, channel_url) if channel_url else None
+
+    result = nixos.switch(
+        specialisation="",
+        lock_dir=tmp_path,
+        channel=channel,
+        update_channel=update_channel,
+        log=log,
+    )
+
+    assert result is True
+    if updated:
+        update_system_channel.assert_called_once_with(FC_CHANNEL, log)
+    else:
+        update_system_channel.assert_not_called()
+    assert build.call_args.kwargs["channel"] is channel

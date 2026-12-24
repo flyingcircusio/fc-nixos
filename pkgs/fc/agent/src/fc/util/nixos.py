@@ -838,6 +838,7 @@ def switch(
     specialisation: str | Specialisation,
     lock_dir: Path,
     channel: Optional["Channel"] = None,
+    update_channel: bool = True,
     lazy: bool = True,
     show_trace: bool = False,
     intended_switch_type: str = "switch",
@@ -850,12 +851,17 @@ def switch(
     changed.
 
     When a channel is given, the system is build and switched with the new channel.
+    Unless 'update_channel' is False, the system channel is updated to the given
+    channel as well. Local checkouts are not written to the system channel.
     Otherwise, the channel that is currently active on the machine gets used for the build.
 
     The 'intended_switch_type' can be any action that the target's switch-to-configuration supports.
     When it's set to 'boot', the machine will reboot after switch-to-configuration ran.
     """
     log.debug("system-switch-start", channel=str(channel))
+
+    if channel and update_channel and not channel.is_local:
+        channel.update_nixos_system_channel()
 
     out_link = "/run/fc-agent-built-system"
     system_path = build(
