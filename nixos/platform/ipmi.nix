@@ -87,6 +87,10 @@ in
       serviceConfig.Type = "oneshot";
       script = ''
         ${pkgs.ipmitool}/bin/ipmitool sel elist
+        echo "=== watchdog details ==="
+        ${pkgs.freeipmi}/bin/bmc-watchdog --get
+        # reset watchdog-triggered flags, as `sel clear` does not clear them
+        ${pkgs.freeipmi}/bin/bmc-watchdog --set -F -P -L -S -O -m 1
         ${pkgs.ipmitool}/bin/ipmitool sel clear
       '';
     };
