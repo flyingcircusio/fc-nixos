@@ -1,63 +1,49 @@
-(nixos-platform-index)=
-# Flying Circus platform {{ version }}
+# Flying Circus documentation
 
-This is the documentation of the Flying Circus platform based on [NixOS]
-{{ version }}.
+The Flying Circus provides infrastructure, platform, and application operation
+services to support owners an developers of running mission-critical, bespoke
+applications.
 
-It contains general information about our platform as well as individual
-software components (roles).
 
-## General platform
+<div class="grid cards" markdown>
 
-```{toctree}
-:titlesonly: true
+-   **Infrastructure**
 
-upgrade
-maintenance
-base
-user_profile
-local
-systemd
-cron
-logging
-logrotate
-firewall
-monitoring
-fc_collect_garbage_userscan
-service_memory
-```
+    ---
 
-(nixos-components)=
+   	[Compute](./infrastructure/vms.md), [Storage](./infrastructure/block-storage.md),
+   	[Networking](...), [AI](...), and other types of resources to run
+   	your applications in our cloud, on dedicated hardware, and
+   	on-premise in your own data center.
 
-## Specific software components (roles)
+-   **Platform and components**
 
-```{toctree}
-:titlesonly: true
+    ---
 
-devhost
-docker
-external_net
-ferretdb
-gitlab
-kubernetes
-lamp
-mailserver
-mailstub
-mariadb
-matomo
-memcached
-mongodb
-mysql
-nfs
-opensearch
-open-webui
-postgresql
-rabbitmq
-redis
-slurm
-statshost
-webgateway
-webproxy
-```
+    Our platform encodes our decades-long experience in reusable
+    services like [user management](./platform/users/index.md), [monitoring](./platform/monitoring.md), our [customer portal](https://my.flyingcircus.io), our [API](./platform/api/index.md), and more.
 
-[nixos]: https://nixos.org
+    Based on NixOS we provide managed reusable [components](./components/index.md) with battle-tested
+    configurations like nginx, Vinyl Cache, PostgreSQL, and many more.
+
+-   **Application operations and support**
+
+    ---
+
+  	Our managed, guided, and hosted service levels ensure your application
+  	is available when you need it and your developers stay productive
+  	even under pressure.
+
+  	We provide [support](./support.md) through various channels and provide
+  	live [system status](https://status.flyingcircus.io) information.
+
+-   **Releases**
+
+    ---
+
+    We provide a continuously maintained environment with weekly updates
+    that includes security and bugfixes for all of our services.
+
+    Based on our NixOS foundation we provide larger upgrades twice per year,
+    usually in April and November.
+</div>

@@ -40,3 +40,12 @@ pyenv
 **/batou/**/hostmap.json
 **/batou/ssh_config*
 **/batou/insecure-private.key
+
+doc/_build
+doc/src-de
+doc/.appenv
+doc/.cache
+doc/src/.checkout-manifest.json
+doc/src/_static/platform-versions.js
+doc/src/26.*
+doc/src/25.*
