@@ -181,9 +181,9 @@
     "version": "2.93"
   },
   "docker": {
-    "name": "docker-29.10.1",
+    "name": "docker-29.10.2",
     "pname": "docker",
-    "version": "29.10.1"
+    "version": "29.10.2"
   },
   "docker-compose": {
     "name": "docker-compose-5.6.1",
@@ -316,9 +316,9 @@
     "version": "1.26.10"
   },
   "grafana": {
-    "name": "grafana-13.0.15",
+    "name": "grafana-13.0.16",
     "pname": "grafana",
-    "version": "13.0.15"
+    "version": "13.0.16"
   },
   "grub2": {
     "name": "grub-2.12.1",
@@ -416,9 +416,9 @@
     "version": "1.36.6+k3s1"
   },
   "keycloak": {
-    "name": "keycloak-26.8.3",
+    "name": "keycloak-26.8.4",
     "pname": "keycloak",
-    "version": "26.8.3"
+    "version": "26.8.4"
   },
   "kubernetes-helm": {
     "name": "kubernetes-helm-3.20.2",
@@ -495,19 +495,19 @@
     "version": "0.2.5"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
