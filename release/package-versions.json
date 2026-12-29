@@ -191,9 +191,9 @@
     "version": "1.12.38"
   },
   "erlang": {
-    "name": "erlang-28.5.0.10",
+    "name": "erlang-28.5.0.11",
     "pname": "erlang",
-    "version": "28.5.0.10"
+    "version": "28.5.0.11"
   },
   "exif": {
     "name": "exif-0.6.22",
@@ -306,9 +306,9 @@
     "version": "1.27.4"
   },
   "grafana": {
-    "name": "grafana-13.3.3",
+    "name": "grafana-13.3.4",
     "pname": "grafana",
-    "version": "13.3.3"
+    "version": "13.3.4"
   },
   "grub2": {
     "name": "grub-2.14",
@@ -316,9 +316,9 @@
     "version": "2.14"
   },
   "haproxy": {
-    "name": "haproxy-3.5.1",
+    "name": "haproxy-3.5.2",
     "pname": "haproxy",
-    "version": "3.5.1"
+    "version": "3.5.2"
   },
   "imagemagick": {
     "name": "imagemagick-7.1.2-36",
@@ -485,19 +485,19 @@
     "version": "0.2.6"
   },
   "linuxKernelGPU": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "linuxKernelStable": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "linuxKernelVerify": {
-    "name": "linux-6.18.70",
+    "name": "linux-6.18.71",
     "pname": "linux",
-    "version": "6.18.70"
+    "version": "6.18.71"
   },
   "logrotate": {
     "name": "logrotate-3.22.0",
