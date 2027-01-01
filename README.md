@@ -145,6 +145,27 @@ Run the whole test suite (may take a very long time):
     nix-build release -A tested
 
 
+Documentation
+-------------
+
+The platform documentation lives in `doc/src/` and is built with Zensical.
+
+Start the live-reloading preview at http://localhost:8000:
+
+    cd doc
+    make serve
+
+Or build the static HTML into `doc/_build/`:
+
+    make
+
+The documentation is versioned: `doc/src/` always matches the OS code of the
+current branch; snapshots of other versions are placed under `doc/src/<ver>/`
+driven by `doc/platform-versions.toml`
+
+See `doc/README.md` for details.
+
+
 Update Pinned Dependencies
 --------------------------
 

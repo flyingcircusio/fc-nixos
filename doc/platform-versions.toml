@@ -1,0 +1,10 @@
+[stable]
+ver = "26.11"
+
+[[sunsetting]]
+ver = "26.05"
+ref = "PL-134068-docs-26.05"
+
+[[sunsetting]]
+ver = "25.11"
+ref = "PL-134068-docs-25.11"
